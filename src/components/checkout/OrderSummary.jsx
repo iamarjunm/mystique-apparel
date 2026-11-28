@@ -233,21 +233,25 @@ const OrderSummary = ({
                   setDiscountError("");
                 }}
                 placeholder="ENTER CODE"
-                className="input-atelier flex-1 px-3.5 py-2.5 rounded-[2px] text-xs font-mono-tech uppercase tracking-wider"
+                className="input-atelier flex-1 min-w-0 px-3.5 py-2.5 rounded-[2px] text-xs font-mono-tech uppercase tracking-wider"
                 disabled={applyingDiscount}
               />
               <button
                 type="button"
                 onClick={handleApplyDiscount}
                 disabled={applyingDiscount || !discountCode.trim()}
-                className="px-5 py-2.5 bg-[#0D0D0D] text-[#F6F5F1] rounded-[2px] font-body text-[10px] font-semibold uppercase tracking-[0.2em] hover:bg-[#262626] transition-colors disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+                className="px-5 py-2.5 bg-[#0D0D0D] text-[#F6F5F1] rounded-[2px] font-body text-[10px] font-semibold uppercase tracking-[0.2em] hover:bg-[#262626] transition-colors disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap flex-shrink-0"
               >
                 {applyingDiscount ? "..." : "Apply"}
               </button>
             </div>
-            {discountError && (
+            {discountError ? (
               <p className="text-[#991B1B] text-xs mt-2">{discountError}</p>
-            )}
+            ) : discountCode?.trim() ? (
+              <p className="font-mono-tech text-[10px] tracking-[0.12em] text-[#64625C] mt-2">
+                Saved privilege code ready — tap Apply
+              </p>
+            ) : null}
           </div>
         ) : (
           <div className="flex justify-between items-center bg-[#1A5D3A]/6 border border-[#1A5D3A]/25 p-3.5 rounded-[2px] gap-3">

@@ -144,7 +144,7 @@ const ProductCard = ({ product }) => {
             type="button"
             onClick={handleToggleWishlist}
             aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
-            className={`absolute top-2.5 sm:top-3 right-2.5 sm:right-3 z-20 w-8 h-8 rounded-none flex items-center justify-center border transition-all duration-200 ${
+            className={`absolute top-2.5 sm:top-3 right-2.5 sm:right-3 z-20 w-9 h-9 sm:w-8 sm:h-8 rounded-none flex items-center justify-center border transition-all duration-200 ${
               wishlisted
                 ? "bg-[#0D0D0D] border-[#0D0D0D] text-[#F4F2ED] opacity-100"
                 : "bg-[#F6F5F1]/90 border-[#0D0D0D]/15 text-[#0D0D0D] hover:bg-[#0D0D0D] hover:text-[#F4F2ED] hover:border-[#0D0D0D] opacity-90 sm:opacity-0 sm:group-hover:opacity-100"
@@ -240,7 +240,7 @@ const ProductCard = ({ product }) => {
           </div>
 
           {/* Price Row */}
-          <div className="flex items-baseline gap-2">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="font-mono-tech text-xs sm:text-[13px] font-semibold text-[#0D0D0D] tracking-tight">
               {formatCurrency(price)}
             </span>
@@ -252,9 +252,9 @@ const ProductCard = ({ product }) => {
           </div>
 
           {/* Color Swatches + Low Stock Note */}
-          <div className="flex items-center justify-between pt-1 min-h-[20px]">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 pt-1 min-h-[20px]">
             {availableColors.length > 0 ? (
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2 sm:gap-1.5">
                 {availableColors.slice(0, 4).map((color, index) => (
                   <button
                     key={color.id || index}
@@ -266,7 +266,7 @@ const ProductCard = ({ product }) => {
                     }}
                     title={color.name}
                     aria-label={color.name}
-                    className={`w-3.5 h-3.5 rounded-none border transition-all duration-200 ${
+                    className={`relative w-4 h-4 sm:w-3.5 sm:h-3.5 rounded-none border transition-all duration-200 after:content-[''] after:absolute after:-inset-1.5 sm:after:inset-0 ${
                       activeColorIdx === index
                         ? "border-[#0D0D0D] ring-1 ring-[#0D0D0D] ring-offset-1 ring-offset-[#F6F5F1]"
                         : "border-[#0D0D0D]/25 hover:border-[#0D0D0D]"
@@ -285,7 +285,7 @@ const ProductCard = ({ product }) => {
             )}
 
             {!isOutOfStock && totalStock > 0 && totalStock < 10 && (
-              <span className="font-mono-tech text-[9px] tracking-[0.12em] uppercase text-[#64625C]">
+              <span className="font-mono-tech text-[9px] tracking-[0.12em] uppercase text-[#64625C] whitespace-nowrap">
                 Only {totalStock} left
               </span>
             )}

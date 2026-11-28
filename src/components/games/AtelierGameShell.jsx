@@ -33,7 +33,7 @@ export function AtelierGameShell({
 
   return (
     <div
-      className="fixed inset-0 z-[90] flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-[4px]"
+      className="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-[4px]"
       onClick={onClose}
     >
       <motion.div
@@ -42,7 +42,7 @@ export function AtelierGameShell({
         exit={{ opacity: 0, y: 10, scale: 0.985 }}
         transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
         onClick={(e) => e.stopPropagation()}
-        className={`relative w-full ${maxWidth} bg-[#0A0A0A] text-[#F4F2ED] border border-white/[0.16] rounded-none shadow-[0_32px_90px_rgba(0,0,0,0.8)] max-h-[92vh] overflow-y-auto`}
+        className={`relative w-full ${maxWidth} bg-[#0A0A0A] text-[#F4F2ED] border border-white/[0.16] rounded-none shadow-[0_32px_90px_rgba(0,0,0,0.8)] max-h-[92dvh] overflow-y-auto overscroll-contain`}
       >
         {/* Corner Registration Marks */}
         <span className="pointer-events-none absolute top-2.5 left-2.5 w-2.5 h-2.5 border-t border-l border-[#F4F2ED]/35" />
@@ -51,7 +51,7 @@ export function AtelierGameShell({
         <span className="pointer-events-none absolute bottom-2.5 right-2.5 w-2.5 h-2.5 border-b border-r border-[#F4F2ED]/35" />
 
         {/* Header Bar */}
-        <div className="px-6 sm:px-8 pt-6 pb-5 border-b border-white/[0.1] flex items-start justify-between gap-4">
+        <div className="px-4 sm:px-8 pt-5 pb-4 sm:pt-6 sm:pb-5 border-b border-white/[0.1] flex items-start justify-between gap-4">
           <div>
             <span className="font-mono-tech text-[9px] tracking-[0.34em] uppercase text-[#8E8B84] block mb-1.5">
               {codeLabel}
@@ -77,7 +77,9 @@ export function AtelierGameShell({
         </div>
 
         {/* Content Body */}
-        <div className="p-6 sm:p-8">{children}</div>
+        <div className="p-4 sm:p-8 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-8">
+          {children}
+        </div>
       </motion.div>
     </div>
   );

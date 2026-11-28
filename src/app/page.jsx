@@ -17,6 +17,7 @@ import PromoGameSelector from "@/components/PromoGameSelector";
 
 export default function HomePage() {
   const [isGameOpen, setIsGameOpen] = useState(false);
+  const [isInviteVisible, setIsInviteVisible] = useState(false);
   const [gameSettings, setGameSettings] = useState(null);
   const [activeReward, setActiveReward] = useState(null);
 
@@ -57,7 +58,9 @@ export default function HomePage() {
 
   const showFloatingVaultTab =
     gameSettings?.promotionalGames?.showFloatingButton !== false &&
-    gameSettings?.promotionalGames?.enabled !== false;
+    gameSettings?.promotionalGames?.enabled !== false &&
+    !isInviteVisible &&
+    !isGameOpen;
 
   return (
     <>
@@ -105,7 +108,7 @@ export default function HomePage() {
           <button
             type="button"
             onClick={() => setIsGameOpen(true)}
-            className="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-40 group inline-flex items-center gap-2.5 bg-[#0A0A0A] text-[#F4F2ED] border border-white/[0.22] hover:bg-[#F4F2ED] hover:text-[#0A0A0A] hover:border-[#F4F2ED] px-4 py-3 rounded-none transition-colors duration-300 shadow-[0_14px_36px_rgba(0,0,0,0.42)] cursor-pointer"
+            className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 sm:bottom-7 sm:right-7 z-40 group inline-flex items-center gap-2.5 bg-[#0A0A0A] text-[#F4F2ED] border border-white/[0.22] hover:bg-[#F4F2ED] hover:text-[#0A0A0A] hover:border-[#F4F2ED] px-4 py-3 rounded-none transition-colors duration-300 shadow-[0_14px_36px_rgba(0,0,0,0.42)] cursor-pointer"
             title={
               activeReward
                 ? `Active Privilege Code: ${activeReward.code}`
@@ -132,6 +135,7 @@ export default function HomePage() {
       <PromoGameSelector
         isOpen={isGameOpen}
         onClose={() => setIsGameOpen(false)}
+        onInviteVisibleChange={setIsInviteVisible}
       />
     </>
   );

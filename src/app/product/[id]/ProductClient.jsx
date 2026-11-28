@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -52,6 +52,7 @@ export default function ProductClient({ id, initialProduct = null }) {
   const [expandedSection, setExpandedSection] = useState("about");
   const [showSizeGuideModal, setShowSizeGuideModal] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const touchStartRef = useRef({ x: 0, y: 0 });
 
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { addToCart } = useCart();
@@ -249,6 +250,39 @@ export default function ProductClient({ id, initialProduct = null }) {
       (prev) => (prev - 1 + Math.max(1, gallery.length)) % Math.max(1, gallery.length)
     );
 
+  const handleGalleryTouchStart = (e) => {
+    const touch = e.touches?.[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleGalleryTouchEnd = (e) => {
+    if (gallery.length <= 1) return;
+    const touch = e.changedTouches?.[0];
+    if (!touch) return;
+    const dx = touch.clientX - touchStartRef.current.x;
+    const dy = touch.clientY - touchStartRef.current.y;
+    if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) {
+        nextImage();
+      } else {
+        prevImage();
+      }
+    }
+  };
+
+  const isCompletelySoldOut = useMemo(() => {
+    if (!product) return false;
+    if (typeof product.totalStock === "number" && product.totalStock <= 0) return true;
+    if (Array.isArray(product.variants) && product.variants.length > 0) {
+      return product.variants.every((variant) => {
+        const stockMap = variant?.sizeStock || {};
+        return Object.values(stockMap).every((qty) => (Number(qty) || 0) <= 0);
+      });
+    }
+    return false;
+  }, [product]);
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-[#F6F5F1] text-[#0D0D0D] py-12 px-4 sm:px-6 lg:px-8">
@@ -339,11 +373,15 @@ export default function ProductClient({ id, initialProduct = null }) {
             )}
 
             {/* Studio Stone Main Portrait Stage */}
-            <div className="relative flex-1 rounded-none overflow-hidden bg-[#EAE8E2] border border-[#0D0D0D]/10 aspect-[3/4] group">
+            <div
+              onTouchStart={handleGalleryTouchStart}
+              onTouchEnd={handleGalleryTouchEnd}
+              className="relative flex-1 rounded-none overflow-hidden bg-[#EAE8E2] border border-[#0D0D0D]/10 aspect-[3/4] group touch-pan-y"
+            >
               <AnimatePresence mode="wait">
                 <motion.img
                   key={gallery[selectedImage] || selectedImage}
-                  src={gallery[selectedImage] || product.frontImage || "/tshirt.jpg"}
+                  src={gallery[selectedImage] || product.frontImage || "/images/atelier-fabric.jpg"}
                   alt={product.title}
                   initial={{ opacity: 0.4 }}
                   animate={{ opacity: 1 }}
@@ -403,16 +441,22 @@ export default function ProductClient({ id, initialProduct = null }) {
                 <>
                   <button
                     type="button"
-                    onClick={prevImage}
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-none bg-white/95 border border-[#0D0D0D]/15 flex items-center justify-center text-[#0D0D0D] hover:bg-[#0D0D0D] hover:text-[#F6F5F1] hover:border-[#0D0D0D] transition-all opacity-0 group-hover:opacity-100"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      prevImage();
+                    }}
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-none bg-white/95 border border-[#0D0D0D]/15 flex items-center justify-center text-[#0D0D0D] hover:bg-[#0D0D0D] hover:text-[#F6F5F1] hover:border-[#0D0D0D] transition-all opacity-85 sm:opacity-0 sm:group-hover:opacity-100"
                     aria-label="Previous image"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
                   <button
                     type="button"
-                    onClick={nextImage}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-none bg-white/95 border border-[#0D0D0D]/15 flex items-center justify-center text-[#0D0D0D] hover:bg-[#0D0D0D] hover:text-[#F6F5F1] hover:border-[#0D0D0D] transition-all opacity-0 group-hover:opacity-100"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      nextImage();
+                    }}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-none bg-white/95 border border-[#0D0D0D]/15 flex items-center justify-center text-[#0D0D0D] hover:bg-[#0D0D0D] hover:text-[#F6F5F1] hover:border-[#0D0D0D] transition-all opacity-85 sm:opacity-0 sm:group-hover:opacity-100"
                     aria-label="Next image"
                   >
                     <ChevronRight className="w-4 h-4" />
@@ -534,7 +578,7 @@ export default function ProductClient({ id, initialProduct = null }) {
             )}
 
             {/* Architectural Size Selector */}
-            <div className="space-y-3">
+            <div id="pdp-size-selector" className="space-y-3 scroll-mt-28">
               <div className="flex items-center justify-between">
                 <span className="font-mono-tech text-[10px] tracking-[0.26em] uppercase text-[#64625C]">
                   Select Size
@@ -810,7 +854,7 @@ export default function ProductClient({ id, initialProduct = null }) {
       </div>
 
       {/* Sticky Mobile Add-to-Bag Bar */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#F6F5F1]/95 border-t border-[#0D0D0D]/12 px-4 py-3 flex items-center justify-between gap-3">
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#F6F5F1]/95 backdrop-blur-md shadow-[0_-8px_28px_rgba(0,0,0,0.08)] border-t border-[#0D0D0D]/12 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="font-body text-xs text-[#0D0D0D] font-medium truncate">
             {product.title}
@@ -824,15 +868,28 @@ export default function ProductClient({ id, initialProduct = null }) {
         </div>
         <button
           type="button"
-          onClick={handleAddToCart}
-          disabled={!canPurchase}
+          onClick={() => {
+            if (canPurchase) {
+              handleAddToCart();
+              return;
+            }
+            if (isCompletelySoldOut) return;
+            document
+              .getElementById("pdp-size-selector")
+              ?.scrollIntoView({ behavior: "smooth", block: "center" });
+          }}
+          disabled={isCompletelySoldOut}
           className={`px-6 py-3 rounded-none font-mono-tech text-[10px] tracking-[0.22em] uppercase flex-shrink-0 transition-colors ${
-            canPurchase
-              ? "bg-[#0D0D0D] text-[#F6F5F1] hover:bg-[#262626]"
-              : "bg-[#EAE8E2] text-[#64625C] cursor-not-allowed"
+            isCompletelySoldOut
+              ? "bg-[#EAE8E2] text-[#64625C] cursor-not-allowed"
+              : "bg-[#0D0D0D] text-[#F6F5F1] hover:bg-[#262626]"
           }`}
         >
-          {canPurchase ? "Add To Bag" : "Select Size"}
+          {canPurchase
+            ? "Add To Bag"
+            : isCompletelySoldOut
+            ? "Sold Out"
+            : "Select Size"}
         </button>
       </div>
 
@@ -844,12 +901,14 @@ export default function ProductClient({ id, initialProduct = null }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setLightboxOpen(false)}
-            className="fixed inset-0 z-[90] bg-[#0A0A0A]/96 flex items-center justify-center p-4 sm:p-10"
+            onTouchStart={handleGalleryTouchStart}
+            onTouchEnd={handleGalleryTouchEnd}
+            className="fixed inset-0 z-[90] bg-[#0A0A0A]/96 overscroll-contain flex items-center justify-center p-4 sm:p-10"
           >
             <button
               type="button"
               onClick={() => setLightboxOpen(false)}
-              className="absolute top-6 right-6 w-11 h-11 rounded-none bg-[#141414] border border-[#F4F2ED]/20 flex items-center justify-center text-[#F4F2ED] hover:bg-[#F4F2ED] hover:text-[#0A0A0A] transition-colors"
+              className="absolute top-[max(1rem,env(safe-area-inset-top))] right-4 sm:right-6 z-20 w-11 h-11 rounded-none bg-[#141414] border border-[#F4F2ED]/20 flex items-center justify-center text-[#F4F2ED] hover:bg-[#F4F2ED] hover:text-[#0A0A0A] transition-colors"
               aria-label="Close lightbox"
             >
               <X className="w-5 h-5" />
@@ -863,7 +922,7 @@ export default function ProductClient({ id, initialProduct = null }) {
                     e.stopPropagation();
                     prevImage();
                   }}
-                  className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 w-11 h-11 rounded-none bg-[#141414] border border-[#F4F2ED]/20 flex items-center justify-center text-[#F4F2ED] hover:bg-[#F4F2ED] hover:text-[#0A0A0A] transition-colors"
+                  className="absolute left-3 sm:left-8 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-none bg-[#141414]/90 border border-[#F4F2ED]/20 flex items-center justify-center text-[#F4F2ED] hover:bg-[#F4F2ED] hover:text-[#0A0A0A] transition-colors"
                   aria-label="Previous image"
                 >
                   <ChevronLeft className="w-5 h-5" />
@@ -874,12 +933,12 @@ export default function ProductClient({ id, initialProduct = null }) {
                     e.stopPropagation();
                     nextImage();
                   }}
-                  className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 w-11 h-11 rounded-none bg-[#141414] border border-[#F4F2ED]/20 flex items-center justify-center text-[#F4F2ED] hover:bg-[#F4F2ED] hover:text-[#0A0A0A] transition-colors"
+                  className="absolute right-3 sm:right-8 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-none bg-[#141414]/90 border border-[#F4F2ED]/20 flex items-center justify-center text-[#F4F2ED] hover:bg-[#F4F2ED] hover:text-[#0A0A0A] transition-colors"
                   aria-label="Next image"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
-                <div className="absolute bottom-6 left-1/2 -translate-x-1/2 font-mono-tech text-[11px] tracking-[0.26em] text-[#F4F2ED]/70">
+                <div className="absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 font-mono-tech text-[11px] tracking-[0.26em] text-[#F4F2ED]/75">
                   {String(selectedImage + 1).padStart(2, "0")} /{" "}
                   {String(gallery.length).padStart(2, "0")}
                 </div>
@@ -887,10 +946,10 @@ export default function ProductClient({ id, initialProduct = null }) {
             )}
 
             <img
-              src={gallery[selectedImage] || product.frontImage}
+              src={gallery[selectedImage] || product.frontImage || "/images/atelier-fabric.jpg"}
               alt={product.title}
               onClick={(e) => e.stopPropagation()}
-              className="max-h-[86vh] max-w-[90vw] object-contain rounded-none border border-[#F4F2ED]/15"
+              className="max-h-[90dvh] max-w-[92vw] object-contain rounded-none border border-[#F4F2ED]/15"
             />
           </motion.div>
         )}
@@ -912,9 +971,9 @@ export default function ProductClient({ id, initialProduct = null }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 12 }}
               transition={{ duration: 0.25 }}
-              className="relative z-10 w-full max-w-2xl bg-[#F6F5F1] text-[#0D0D0D] border border-[#0D0D0D]/15 rounded-none overflow-hidden max-h-[88vh] flex flex-col"
+              className="relative z-10 w-full max-w-2xl bg-[#F6F5F1] text-[#0D0D0D] border border-[#0D0D0D]/15 rounded-none overflow-hidden max-h-[90dvh] overscroll-contain flex flex-col"
             >
-              <div className="px-6 py-5 bg-white border-b border-[#0D0D0D]/12 flex items-center justify-between">
+              <div className="px-5 sm:px-6 pb-4 sm:pb-5 pt-[max(1rem,env(safe-area-inset-top))] sm:pt-5 bg-white border-b border-[#0D0D0D]/12 flex items-center justify-between">
                 <div>
                   <span className="font-mono-tech text-[9px] tracking-[0.3em] uppercase text-[#64625C] block">
                     Atelier Fit Spec
@@ -933,7 +992,7 @@ export default function ProductClient({ id, initialProduct = null }) {
                 </button>
               </div>
 
-              <div className="p-6 overflow-y-auto space-y-6">
+              <div className="p-5 sm:p-6 overflow-y-auto overscroll-contain space-y-6">
                 {/* Oversized Fit Scale Bar */}
                 <div className="p-4 bg-white border border-[#0D0D0D]/12">
                   <div className="flex justify-between font-mono-tech text-[9px] tracking-[0.22em] uppercase text-[#64625C] mb-3">

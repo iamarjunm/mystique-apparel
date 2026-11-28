@@ -80,19 +80,19 @@ export default function Footer() {
             <p className="font-body text-[#8E8B84] text-xs sm:text-sm leading-relaxed max-w-xs font-light">
               Architectural heavyweight streetwear engineered in small batches in India. Restrained silhouettes, uncompromising textile density.
             </p>
-            <div className="flex items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <a
                 href="https://www.instagram.com/mystique_.apparel/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-9 h-9 border border-white/20 flex items-center justify-center text-[#F4F2ED] hover:bg-[#F4F2ED] hover:text-[#0A0A0A] transition-colors"
+                className="w-10 h-10 border border-white/20 flex items-center justify-center text-[#F4F2ED] hover:bg-[#F4F2ED] hover:text-[#0A0A0A] transition-colors flex-shrink-0"
                 aria-label="Instagram"
               >
                 <FiInstagram className="text-sm" />
               </a>
               <a
                 href="mailto:apparelmystique1@gmail.com"
-                className="px-3.5 py-2 border border-white/15 font-mono-tech text-[10px] tracking-[0.14em] text-[#F4F2ED]/80 hover:border-[#F4F2ED] hover:text-[#F4F2ED] transition-colors"
+                className="px-3.5 py-2.5 border border-white/15 font-mono-tech text-[10px] tracking-[0.12em] text-[#F4F2ED]/80 hover:border-[#F4F2ED] hover:text-[#F4F2ED] transition-colors break-all"
               >
                 apparelmystique1@gmail.com
               </a>
@@ -187,7 +187,7 @@ export default function Footer() {
 
       {/* Monumental Architectural Wordmark */}
       <div
-        className="w-full overflow-hidden select-none pointer-events-none pt-2 pb-4 text-center"
+        className="w-full overflow-hidden select-none pointer-events-none pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] text-center"
         aria-hidden="true"
       >
         <p className="font-display italic font-bold uppercase text-[15vw] leading-[0.8] tracking-[-0.04em] text-[#F4F2ED]/[0.05]">

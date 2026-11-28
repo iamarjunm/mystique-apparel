@@ -79,7 +79,7 @@ export default function LookbookShowcase() {
           >
             <Link
               href={`/product/${getSlug(primary)}`}
-              className="group relative block h-[460px] sm:h-[580px] lg:h-[660px] rounded-none overflow-hidden bg-[#141414] border border-white/[0.12] hover:border-[#F4F2ED]/45 transition-colors duration-300"
+              className="group relative block h-[410px] sm:h-[580px] lg:h-[660px] rounded-none overflow-hidden bg-[#141414] border border-white/[0.12] hover:border-[#F4F2ED]/45 transition-colors duration-300"
             >
               <img
                 src={primary.frontImage || primary.backImage || "/images/hero-campaign.jpg"}
@@ -100,7 +100,7 @@ export default function LookbookShowcase() {
               </div>
 
               {/* Bottom Editorial Caption */}
-              <div className="absolute bottom-0 inset-x-0 p-6 sm:p-8 flex items-end justify-between gap-4">
+              <div className="absolute bottom-0 inset-x-0 p-5 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4">
                 <div>
                   <p className="font-mono-tech text-[10px] tracking-[0.26em] uppercase text-[#8E8B84] mb-1.5">
                     Signature Heavyweight Silhouette
@@ -109,7 +109,7 @@ export default function LookbookShowcase() {
                     {primary.title}
                   </h3>
                 </div>
-                <div className="text-right flex-shrink-0">
+                <div className="text-left sm:text-right flex-shrink-0">
                   <span className="font-mono-tech text-sm text-[#F4F2ED] font-semibold block">
                     {formatCurrency(primary.price)}
                   </span>

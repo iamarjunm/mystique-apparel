@@ -161,14 +161,14 @@ export default function PromoCountdown() {
           )}
 
           {/* Crisp Swiss Chronograph Digit Boxes */}
-          <div className="flex justify-center items-start gap-3 sm:gap-5 md:gap-7 mb-10 sm:mb-14">
+          <div className="flex justify-center items-start gap-2 sm:gap-5 md:gap-7 mb-10 sm:mb-14">
             {timeUnits.map((unit, index) => (
               <div
                 key={unit.label}
-                className="flex items-center gap-3 sm:gap-5 md:gap-7"
+                className="flex items-center gap-2 sm:gap-5 md:gap-7"
               >
                 <div className="flex flex-col items-center">
-                  <div className="relative bg-[#111111]/90 backdrop-blur-sm border border-white/[0.16] rounded-none px-5 sm:px-8 py-4 sm:py-6 min-w-[82px] sm:min-w-[122px]">
+                  <div className="relative bg-[#111111]/90 backdrop-blur-sm border border-white/[0.16] rounded-none px-3 sm:px-8 py-3.5 sm:py-6 w-[86px] sm:min-w-[122px] sm:w-auto">
                     <span className="pointer-events-none absolute top-1.5 left-2 font-mono-tech text-[7px] tracking-[0.24em] text-white/30">
                       {unit.index}
                     </span>

@@ -19,6 +19,7 @@ const UserInformationForm = ({ formData, handleChange, user }) => {
           <input
             type="text"
             name="fullName"
+            autoComplete="name"
             placeholder="Your full name"
             value={formData.fullName}
             onChange={handleChange}
@@ -35,6 +36,8 @@ const UserInformationForm = ({ formData, handleChange, user }) => {
           <input
             type="email"
             name="email"
+            inputMode="email"
+            autoComplete="email"
             placeholder="you@domain.com"
             value={formData.email}
             onChange={handleChange}

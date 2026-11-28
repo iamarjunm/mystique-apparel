@@ -125,17 +125,17 @@ const OrdersSection = ({ user }) => {
   }
 
   return (
-    <div className="bg-white border border-[#0D0D0D]/12 rounded-[2px] p-7 sm:p-10">
+    <div className="bg-white border border-[#0D0D0D]/12 rounded-[2px] p-5 sm:p-10">
       <SectionHeader />
       <div className="space-y-5">
         {orders.map((order) => (
           <div
             key={order.id}
-            className="bg-[#F6F5F1] border border-[#0D0D0D]/12 rounded-[2px] p-6 hover:border-[#0D0D0D]/30 transition-colors"
+            className="bg-[#F6F5F1] border border-[#0D0D0D]/12 rounded-[2px] p-4 sm:p-6 hover:border-[#0D0D0D]/30 transition-colors"
           >
-            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 pb-5 mb-5 border-b border-[#0D0D0D]/10">
-              <div>
-                <h3 className="font-mono-tech font-semibold text-base text-[#0D0D0D]">
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 pb-4 sm:pb-5 mb-4 sm:mb-5 border-b border-[#0D0D0D]/10">
+              <div className="min-w-0">
+                <h3 className="font-mono-tech font-semibold text-base text-[#0D0D0D] break-words">
                   #{order.orderNumber}
                 </h3>
                 <p className="font-body text-xs text-[#64625C] mt-1">
@@ -143,7 +143,7 @@ const OrdersSection = ({ user }) => {
                 </p>
               </div>
               <span
-                className={`inline-block self-start px-3 py-1 rounded-[2px] border font-mono-tech text-[10px] font-semibold uppercase tracking-[0.18em] ${getStatusStyle(
+                className={`inline-block self-start px-3 py-1 rounded-[2px] border font-mono-tech text-[10px] font-semibold uppercase tracking-[0.18em] flex-shrink-0 ${getStatusStyle(
                   order.status
                 )}`}
               >
@@ -153,7 +153,7 @@ const OrdersSection = ({ user }) => {
 
             <div className="mb-5 space-y-3">
               {order.lineItems.slice(0, 3).map((item) => (
-                <div key={item.id} className="flex items-center gap-4">
+                <div key={item.id} className="flex items-center gap-3.5 sm:gap-4">
                   {item.image && (
                     <div className="w-14 h-16 bg-[#EAE8E2] rounded-[2px] overflow-hidden flex-shrink-0 border border-[#0D0D0D]/10">
                       <img
@@ -174,13 +174,13 @@ const OrdersSection = ({ user }) => {
                 </div>
               ))}
               {order.lineItems.length > 3 && (
-                <p className="font-mono-tech text-[11px] text-[#64625C] pl-[72px]">
+                <p className="font-mono-tech text-[11px] text-[#64625C] pl-0 sm:pl-[72px]">
                   +{order.lineItems.length - 3} more items
                 </p>
               )}
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 pt-5 border-t border-[#0D0D0D]/10">
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 pt-4 sm:pt-5 border-t border-[#0D0D0D]/10">
               <div>
                 <p className="font-mono-tech text-[10px] text-[#64625C] uppercase tracking-[0.2em]">
                   Total Amount
@@ -191,7 +191,7 @@ const OrdersSection = ({ user }) => {
               </div>
               <Link
                 href={`/account/orders/${order.id}`}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 border border-[#0D0D0D]/25 text-[#0D0D0D] font-mono-tech text-[10px] font-semibold rounded-[2px] hover:bg-[#0D0D0D] hover:text-[#F6F5F1] transition-colors uppercase tracking-[0.2em]"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 border border-[#0D0D0D]/25 text-[#0D0D0D] font-mono-tech text-[10px] font-semibold rounded-[2px] hover:bg-[#0D0D0D] hover:text-[#F6F5F1] transition-colors uppercase tracking-[0.2em]"
               >
                 <span>View Details</span>
                 <ArrowRight className="w-3.5 h-3.5" />

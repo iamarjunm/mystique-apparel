@@ -35,6 +35,13 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0A0A0A",
+};
+
 export const metadata = {
   metadataBase: new URL("https://mystiqueapparel.in"),
   title: {
@@ -58,7 +65,7 @@ export const metadata = {
     siteName: "Mystique Apparel",
     images: [
       {
-        url: "/tshirt.jpg",
+        url: "/images/hero-campaign.jpg",
         width: 1200,
         height: 630,
         alt: "Mystique Apparel",
@@ -71,7 +78,7 @@ export const metadata = {
     card: "summary_large_image",
     title: "Mystique Apparel — Architectural Heavyweight Streetwear",
     description: "Heavyweight 240 GSM silhouettes crafted in small batches.",
-    images: ["/tshirt.jpg"],
+    images: ["/images/hero-campaign.jpg"],
   },
   robots: {
     index: true,
@@ -132,7 +139,7 @@ export default function RootLayout({ children }) {
             <WishlistProvider>
               <CartProvider>
                 <AmbientExperience />
-                <div className="fixed top-0 left-0 right-0 z-50 flex flex-col">
+                <div className="fixed top-0 left-0 right-0 z-[60] flex flex-col">
                   <AnnouncementBar />
                   <Navbar />
                 </div>

@@ -275,11 +275,11 @@ export default function AtelierVaultSection({ onOpenVault, gameSettings }) {
             </div>
 
             {/* 3 Sharp Hairline Reward Tier Plaques */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
               {REWARD_PLAQUES.map((item) => (
                 <div
                   key={item.tier}
-                  className="bg-[#111111] border border-white/[0.14] px-4 py-4 rounded-none"
+                  className="bg-[#111111] border border-white/[0.14] px-4 py-3.5 sm:py-4 rounded-none"
                 >
                   <span className="font-mono-tech text-[8px] tracking-[0.28em] uppercase text-[#8E8B84] block mb-1.5">
                     {item.tier}
@@ -308,11 +308,11 @@ export default function AtelierVaultSection({ onOpenVault, gameSettings }) {
                 </div>
 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#0A0A0A] border border-dashed border-white/[0.26] px-4 py-3.5">
-                  <div>
+                  <div className="min-w-0">
                     <span className="font-mono-tech text-[8px] tracking-[0.28em] uppercase text-[#8E8B84] block mb-1">
                       Saved Checkout Code
                     </span>
-                    <code className="font-mono-tech text-xl sm:text-2xl font-semibold tracking-[0.24em] text-[#F4F2ED]">
+                    <code className="font-mono-tech text-lg sm:text-2xl font-semibold tracking-[0.2em] sm:tracking-[0.24em] text-[#F4F2ED] break-all">
                       {activeReward.code}
                     </code>
                   </div>

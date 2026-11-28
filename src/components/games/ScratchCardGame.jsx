@@ -33,6 +33,7 @@ const ScratchCardGame = ({
   const isDrawingRef = useRef(false);
   const lastPointRef = useRef(null);
   const hasRevealedRef = useRef(false);
+  const scratchPercentageRef = useRef(0);
   const isMountedRef = useRef(true);
   const timerRef = useRef(null);
 
@@ -129,9 +130,16 @@ const ScratchCardGame = ({
     const frame = requestAnimationFrame(() => {
       drawFoilSurface();
     });
+    const handleResize = () => {
+      if (scratchPercentageRef.current === 0 && !hasRevealedRef.current) {
+        drawFoilSurface();
+      }
+    };
+    window.addEventListener("resize", handleResize);
     return () => {
       isMountedRef.current = false;
       cancelAnimationFrame(frame);
+      window.removeEventListener("resize", handleResize);
       if (timerRef.current) clearTimeout(timerRef.current);
     };
   }, [drawFoilSurface]);
@@ -143,6 +151,7 @@ const ScratchCardGame = ({
     isDrawingRef.current = false;
     lastPointRef.current = null;
     setIsUnveiling(true);
+    scratchPercentageRef.current = 100;
     setScratchPercentage(100);
     setGameCompleted(true);
     recordGamePlay();
@@ -237,6 +246,7 @@ const ScratchCardGame = ({
     }
 
     const pct = sampled > 0 ? (cleared / sampled) * 100 : 0;
+    scratchPercentageRef.current = pct;
     setScratchPercentage(pct);
 
     if (pct >= REVEAL_THRESHOLD) {
@@ -278,6 +288,7 @@ const ScratchCardGame = ({
     lastPointRef.current = null;
     setGameResult(null);
     setIsUnveiling(false);
+    scratchPercentageRef.current = 0;
     setScratchPercentage(0);
     setSelectedTier(pickRandomTier());
 
@@ -308,7 +319,7 @@ const ScratchCardGame = ({
       ) : (
         <div className="space-y-6">
           {/* Plate Frame */}
-          <div className="relative bg-[#121212] border border-white/[0.16] rounded-none overflow-hidden select-none">
+          <div className="relative bg-[#121212] border border-white/[0.16] rounded-none overflow-hidden select-none touch-none">
             {/* Underlying Archival Plate */}
             <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center pointer-events-none">
               <div
@@ -361,7 +372,7 @@ const ScratchCardGame = ({
           </div>
 
           {/* Footer Guidance + Accessible Instant Reveal */}
-          <div className="flex items-center justify-between gap-4 pt-1 border-t border-white/[0.1]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 pt-2.5 border-t border-white/[0.1]">
             <span className="font-body text-xs text-[#8E8B84]">
               {isUnveiling
                 ? "Issuing personal archive code..."
@@ -371,7 +382,7 @@ const ScratchCardGame = ({
               type="button"
               onClick={revealResult}
               disabled={isUnveiling}
-              className="font-mono-tech text-[10px] tracking-[0.22em] uppercase text-[#F4F2ED]/75 hover:text-[#F4F2ED] underline underline-offset-4 transition-colors flex-shrink-0 disabled:opacity-40"
+              className="self-start sm:self-auto font-mono-tech text-[10px] tracking-[0.22em] uppercase text-[#F4F2ED]/75 hover:text-[#F4F2ED] underline underline-offset-4 transition-colors flex-shrink-0 disabled:opacity-40"
             >
               Instant Reveal
             </button>

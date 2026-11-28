@@ -36,8 +36,26 @@ body {
   background: var(--alabaster);
   color: var(--ink);
   font-family: var(--font-sans);
-  overflow-x: hidden;
+  overflow-x: clip;
   text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+/* Prevent iOS Safari auto-zoom when focusing form inputs on phones */
+@media (max-width: 767px) {
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 /* ===== ARCHITECTURAL SCROLLBAR ===== */
@@ -279,6 +297,23 @@ input[type="range"].atelier-range::-webkit-slider-thumb:hover {
 /* Editorial Toastify Override (Matte Ink Card, Zero Rounded Pill Clutter) */
 .Toastify__toast-container {
   z-index: 9999 !important;
+}
+
+/* On mobile phones, float toasts neatly below the fixed navbar so they never collide with sticky Buy Bars or Vault triggers */
+@media (max-width: 640px) {
+  .Toastify__toast-container--bottom-right {
+    top: calc(102px + env(safe-area-inset-top, 0px)) !important;
+    bottom: auto !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    padding: 0 !important;
+  }
+
+  .Toastify__toast-container--bottom-right .Toastify__toast {
+    margin-bottom: 8px !important;
+    min-height: 48px !important;
+  }
 }
 
 .Toastify__toast {

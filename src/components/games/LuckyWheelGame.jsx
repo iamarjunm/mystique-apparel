@@ -240,10 +240,10 @@ const LuckyWheelGame = ({
           onClose={() => onClose(gameCompleted)}
         />
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
           {/* Left Column: Architectural Watch-Bezel SVG Dial */}
           <div className="lg:col-span-6 flex flex-col items-center">
-            <div className="relative w-[272px] h-[272px] sm:w-[324px] sm:h-[324px]">
+            <div className="relative w-[236px] h-[236px] sm:w-[320px] sm:h-[320px]">
               {/* Top Precision Pointer Triangle */}
               <div className="pointer-events-none absolute -top-1 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center">
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -371,6 +371,16 @@ const LuckyWheelGame = ({
                 </span>
               </div>
             </div>
+
+            {/* Mobile Immediate Spin CTA Directly Under Dial */}
+            <button
+              type="button"
+              onClick={handleSpin}
+              disabled={isSpinning}
+              className="lg:hidden w-full mt-5 py-4 px-6 bg-[#F4F2ED] text-[#0A0A0A] hover:bg-white disabled:bg-[#1A1A1A] disabled:text-[#8E8B84] disabled:border disabled:border-white/[0.14] disabled:cursor-not-allowed font-mono-tech text-[11px] font-semibold tracking-[0.28em] uppercase transition-colors rounded-none"
+            >
+              {isSpinning ? "CALIBRATING DIAL..." : "SPIN THE DIAL"}
+            </button>
           </div>
 
           {/* Right Column: Monochrome Reward Ledger + CTA */}
@@ -420,7 +430,7 @@ const LuckyWheelGame = ({
               type="button"
               onClick={handleSpin}
               disabled={isSpinning}
-              className="w-full py-4 px-6 bg-[#F4F2ED] text-[#0A0A0A] hover:bg-white disabled:bg-[#1A1A1A] disabled:text-[#8E8B84] disabled:border disabled:border-white/[0.14] disabled:cursor-not-allowed font-mono-tech text-[11px] font-semibold tracking-[0.28em] uppercase transition-colors rounded-none"
+              className="hidden lg:block w-full py-4 px-6 bg-[#F4F2ED] text-[#0A0A0A] hover:bg-white disabled:bg-[#1A1A1A] disabled:text-[#8E8B84] disabled:border disabled:border-white/[0.14] disabled:cursor-not-allowed font-mono-tech text-[11px] font-semibold tracking-[0.28em] uppercase transition-colors rounded-none"
             >
               {isSpinning ? "CALIBRATING DIAL..." : "SPIN THE DIAL"}
             </button>

@@ -46,7 +46,7 @@ export default function AboutPage() {
           <span className="font-mono-tech text-[10px] tracking-[0.38em] uppercase text-[#8E8B84] block mb-5">
             The Atelier // Est. 2024
           </span>
-          <h1 className="font-display italic text-5xl sm:text-6xl md:text-7xl font-semibold tracking-[-0.02em] leading-[1.06] text-[#F4F2ED] mb-6">
+          <h1 className="font-display italic text-4xl sm:text-6xl md:text-7xl font-semibold tracking-[-0.02em] leading-[1.08] text-[#F4F2ED] mb-6">
             Discover The Essence of Mystique
           </h1>
           <div className="w-16 h-px bg-[#F4F2ED]/30 mx-auto mb-6" />

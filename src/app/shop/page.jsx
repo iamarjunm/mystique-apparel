@@ -408,88 +408,90 @@ function ShopContent() {
           </div>
 
           {/* Inline Search, Sort, Density Switcher & Filter Drawer Trigger */}
-          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
-            <div className="relative flex-1 sm:w-52">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-2.5 w-full lg:w-auto">
+            <div className="relative w-full sm:w-52">
               <Search className="w-3.5 h-3.5 text-[#64625C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search archive..."
-                className="input-atelier w-full pl-9 pr-8 py-2 rounded-none text-xs font-body"
+                className="input-atelier w-full h-10 sm:h-9 pl-9 pr-8 rounded-none text-xs font-body"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
                   aria-label="Clear search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64625C] hover:text-[#0D0D0D]"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64625C] hover:text-[#0D0D0D] p-1"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
 
-            <select
-              value={sortOption}
-              onChange={(e) => setSortOption(e.target.value)}
-              aria-label="Sort products"
-              className="input-atelier px-3.5 py-2 rounded-none text-xs font-body cursor-pointer bg-white"
-            >
-              <option value="featured">Sort: Featured</option>
-              <option value="newest">Sort: Newest</option>
-              <option value="bestseller">Sort: Bestseller</option>
-              <option value="price-low-high">Price: Low to High</option>
-              <option value="price-high-low">Price: High to Low</option>
-              <option value="discount-high-low">Biggest Savings</option>
-              <option value="name-a-z">Name: A to Z</option>
-              <option value="name-z-a">Name: Z to A</option>
-            </select>
+            <div className="grid grid-cols-2 sm:flex sm:items-center w-full sm:w-auto gap-2">
+              <select
+                value={sortOption}
+                onChange={(e) => setSortOption(e.target.value)}
+                aria-label="Sort products"
+                className="input-atelier w-full sm:w-auto min-w-0 h-10 sm:h-9 px-3 sm:px-3.5 rounded-none text-xs font-body cursor-pointer bg-white"
+              >
+                <option value="featured">Sort: Featured</option>
+                <option value="newest">Sort: Newest</option>
+                <option value="bestseller">Sort: Bestseller</option>
+                <option value="price-low-high">Price: Low to High</option>
+                <option value="price-high-low">Price: High to Low</option>
+                <option value="discount-high-low">Biggest Savings</option>
+                <option value="name-a-z">Name: A to Z</option>
+                <option value="name-z-a">Name: Z to A</option>
+              </select>
 
-            {/* Desktop 3 / 4 Column Density Switcher */}
-            <div className="hidden lg:flex items-center border border-[#0D0D0D]/16 bg-white">
+              {/* Desktop 3 / 4 Column Density Switcher */}
+              <div className="hidden lg:flex items-center h-9 border border-[#0D0D0D]/16 bg-white">
+                <button
+                  type="button"
+                  onClick={() => setGridColumns(3)}
+                  aria-label="3 column grid"
+                  title="3 Columns"
+                  className={`h-full px-2.5 transition-colors ${
+                    gridColumns === 3
+                      ? "bg-[#0D0D0D] text-[#F6F5F1]"
+                      : "text-[#64625C] hover:text-[#0D0D0D]"
+                  }`}
+                >
+                  <Grid3X3 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGridColumns(4)}
+                  aria-label="4 column grid"
+                  title="4 Columns"
+                  className={`h-full px-2.5 border-l border-[#0D0D0D]/12 transition-colors ${
+                    gridColumns === 4
+                      ? "bg-[#0D0D0D] text-[#F6F5F1]"
+                      : "text-[#64625C] hover:text-[#0D0D0D]"
+                  }`}
+                >
+                  <LayoutGrid className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              {/* Filters Drawer Trigger */}
               <button
                 type="button"
-                onClick={() => setGridColumns(3)}
-                aria-label="3 column grid"
-                title="3 Columns"
-                className={`p-2 transition-colors ${
-                  gridColumns === 3
-                    ? "bg-[#0D0D0D] text-[#F6F5F1]"
-                    : "text-[#64625C] hover:text-[#0D0D0D]"
-                }`}
+                onClick={() => setFilterDrawerOpen(true)}
+                className="inline-flex items-center justify-center gap-2 w-full sm:w-auto h-10 sm:h-9 px-3.5 sm:px-4 rounded-none bg-white border border-[#0D0D0D]/25 hover:border-[#0D0D0D] font-mono-tech text-[10px] tracking-[0.22em] uppercase text-[#0D0D0D] transition-colors whitespace-nowrap"
               >
-                <Grid3X3 className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setGridColumns(4)}
-                aria-label="4 column grid"
-                title="4 Columns"
-                className={`p-2 border-l border-[#0D0D0D]/12 transition-colors ${
-                  gridColumns === 4
-                    ? "bg-[#0D0D0D] text-[#F6F5F1]"
-                    : "text-[#64625C] hover:text-[#0D0D0D]"
-                }`}
-              >
-                <LayoutGrid className="w-3.5 h-3.5" />
+                <SlidersHorizontal className="w-3.5 h-3.5 flex-shrink-0" />
+                <span>Filters</span>
+                {activeChips.length > 0 && (
+                  <span className="ml-0.5 px-1.5 py-0.5 bg-[#0D0D0D] text-[#F6F5F1] text-[9px] leading-none">
+                    {activeChips.length}
+                  </span>
+                )}
               </button>
             </div>
-
-            {/* Filters Drawer Trigger */}
-            <button
-              type="button"
-              onClick={() => setFilterDrawerOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-none bg-white border border-[#0D0D0D]/25 hover:border-[#0D0D0D] font-mono-tech text-[10px] tracking-[0.22em] uppercase text-[#0D0D0D] transition-colors"
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span>Filters</span>
-              {activeChips.length > 0 && (
-                <span className="ml-0.5 px-1.5 py-0.5 bg-[#0D0D0D] text-[#F6F5F1] text-[9px] leading-none">
-                  {activeChips.length}
-                </span>
-              )}
-            </button>
           </div>
         </div>
 
@@ -577,10 +579,10 @@ function ShopContent() {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 w-full max-w-sm h-full bg-[#F6F5F1] text-[#0D0D0D] border-l border-[#0D0D0D]/15 flex flex-col"
+              className="relative z-10 w-full max-w-sm h-[100dvh] bg-[#F6F5F1] text-[#0D0D0D] border-l border-[#0D0D0D]/15 flex flex-col"
             >
               {/* Drawer Header */}
-              <div className="px-6 py-5 border-b border-[#0D0D0D]/12 bg-white flex items-center justify-between">
+              <div className="px-6 pb-5 pt-[max(1.25rem,env(safe-area-inset-top))] border-b border-[#0D0D0D]/12 bg-white flex items-center justify-between">
                 <div>
                   <span className="font-mono-tech text-[9px] tracking-[0.3em] uppercase text-[#64625C] block">
                     Catalog Index
@@ -600,7 +602,7 @@ function ShopContent() {
               </div>
 
               {/* Drawer Filter Sections */}
-              <div className="flex-1 overflow-y-auto px-6 py-6 space-y-7">
+              <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-6 space-y-7">
                 {/* Price Range */}
                 <div className="space-y-3.5">
                   <div className="flex items-center justify-between">
@@ -759,7 +761,7 @@ function ShopContent() {
               </div>
 
               {/* Drawer Footer */}
-              <div className="p-5 border-t border-[#0D0D0D]/12 bg-white flex items-center gap-3">
+              <div className="px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] border-t border-[#0D0D0D]/12 bg-white flex items-center gap-3">
                 <button
                   type="button"
                   onClick={clearFilters}

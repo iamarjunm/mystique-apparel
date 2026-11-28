@@ -6,14 +6,15 @@ import { useUser } from "@/context/UserContext";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { AlertCircle, Lock, ShoppingBag, Loader2 } from "lucide-react";
+import { AlertCircle, ChevronDown, Lock, ShoppingBag, Loader2 } from "lucide-react";
 import UserInformationForm from "@/components/checkout/UserInformationForm";
 import ShippingAddressForm from "@/components/checkout/ShippingAddressForm";
 import ShippingOptions from "@/components/checkout/ShippingOptions";
 import OrderSummary from "@/components/checkout/OrderSummary";
 import PaymentButton from "@/components/checkout/PaymentButton";
 import PaymentMethodSelector from "@/components/checkout/PaymentMethodSelector";
-import { getUnlockedReward } from "@/lib/promoVaultStorage";
+import formatCurrency from "@/lib/formatCurrency";
+import { getUnlockedReward, clearUnlockedReward } from "@/lib/promoVaultStorage";
 
 const CheckoutPage = () => {
   const { cart, clearCart } = useCart();
@@ -137,6 +138,23 @@ const CheckoutPage = () => {
   const [discountError, setDiscountError] = useState("");
   const [applyingDiscount, setApplyingDiscount] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState("razorpay");
+  const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
+
+  const cartItemCount = useMemo(
+    () => cart.reduce((sum, item) => sum + (Number(item?.quantity) || 1), 0),
+    [cart]
+  );
+
+  const cartSubtotal = useMemo(
+    () =>
+      cart.reduce(
+        (sum, item) => sum + (Number(item?.price) || 0) * (Number(item?.quantity) || 1),
+        0
+      ),
+    [cart]
+  );
+
+  const displayedMobileTotal = appliedDiscount ? total : total || cartSubtotal;
 
   useEffect(() => {
     const unlocked = getUnlockedReward();
@@ -334,6 +352,7 @@ const CheckoutPage = () => {
               const orderData = await orderResponse.json();
               setIsRedirecting(true);
               clearCart();
+              clearUnlockedReward();
               router.push(`/order-confirmation?orderId=${orderData.orderId}`);
             } catch (err) {
               setError(err.message || "Failed to process your order");
@@ -417,6 +436,7 @@ const CheckoutPage = () => {
         const orderData = await orderResponse.json();
         setIsRedirecting(true);
         clearCart();
+        clearUnlockedReward();
         router.push(`/order-confirmation?orderId=${orderData.orderId}`);
         return;
       }
@@ -467,6 +487,7 @@ const CheckoutPage = () => {
             const orderData = await orderResponse.json();
             setIsRedirecting(true);
             clearCart();
+            clearUnlockedReward();
             router.push(`/order-confirmation?orderId=${orderData.orderId}`);
           } catch (err) {
             setError(
@@ -539,17 +560,106 @@ const CheckoutPage = () => {
             </h1>
           </div>
 
-          <div className="flex items-center gap-4 sm:gap-5 font-mono-tech text-[10px] tracking-[0.2em] uppercase">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-5 font-mono-tech text-[9px] sm:text-[10px] tracking-[0.16em] sm:tracking-[0.2em] uppercase">
             <span className="text-[#0D0D0D] font-semibold">01 Contact</span>
-            <span className="w-5 h-px bg-[#0D0D0D]/20" />
+            <span className="w-3 sm:w-5 h-px bg-[#0D0D0D]/20" />
             <span className={selectedShippingRate ? "text-[#0D0D0D] font-semibold" : "text-[#64625C]"}>
               02 Delivery
             </span>
-            <span className="w-5 h-px bg-[#0D0D0D]/20" />
+            <span className="w-3 sm:w-5 h-px bg-[#0D0D0D]/20" />
             <span className={selectedShippingRate ? "text-[#0D0D0D] font-semibold" : "text-[#64625C]"}>
               03 Payment
             </span>
           </div>
+        </div>
+
+        {/* Collapsible Mobile Order Summary Strip */}
+        <div className="lg:hidden mb-5 bg-white border border-[#0D0D0D]/12 rounded-[2px] overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setMobileSummaryOpen((prev) => !prev)}
+            aria-expanded={mobileSummaryOpen}
+            className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <ShoppingBag className="w-4 h-4 text-[#0D0D0D] flex-shrink-0" />
+              <div className="min-w-0">
+                <span className="font-mono-tech text-[10px] tracking-[0.2em] uppercase text-[#0D0D0D] font-semibold block">
+                  {mobileSummaryOpen ? "Hide Order Summary" : "Show Order Summary"}
+                </span>
+                <span className="font-mono-tech text-[10px] text-[#64625C]">
+                  {cartItemCount} {cartItemCount === 1 ? "piece" : "pieces"}
+                  {appliedDiscount?.code ? ` · ${appliedDiscount.code}` : ""}
+                </span>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <span className="font-display text-xl font-semibold text-[#0D0D0D]">
+                {formatCurrency(displayedMobileTotal)}
+              </span>
+              <ChevronDown
+                className={`w-4 h-4 text-[#64625C] transition-transform duration-200 ${
+                  mobileSummaryOpen ? "rotate-180 text-[#0D0D0D]" : ""
+                }`}
+              />
+            </div>
+          </button>
+
+          {mobileSummaryOpen && (
+            <div className="border-t border-[#0D0D0D]/10 px-4 py-4 bg-[#F6F5F1]/60 space-y-3">
+              <div className="max-h-56 overflow-y-auto overscroll-contain space-y-2.5 pr-1">
+                {cart.map((item) => (
+                  <div
+                    key={`${item.variantId || item.id}-${item.size || "std"}-${item.color || "def"}`}
+                    className="flex items-center justify-between gap-3 pb-2.5 border-b border-[#0D0D0D]/8 last:border-0 last:pb-0"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className="w-11 h-14 bg-[#EAE8E2] border border-[#0D0D0D]/10 rounded-[2px] overflow-hidden flex-shrink-0">
+                        <img
+                          src={item.image || "/images/atelier-fabric.jpg"}
+                          alt={item.title}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-body text-xs font-medium text-[#0D0D0D] truncate">
+                          {item.title}
+                        </p>
+                        <p className="font-mono-tech text-[10px] text-[#64625C] uppercase mt-0.5">
+                          {item.size ? `${item.size} · ` : ""}Qty {item.quantity || 1}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="font-body text-xs font-semibold text-[#0D0D0D] flex-shrink-0">
+                      {formatCurrency((item.price || 0) * (item.quantity || 1))}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="pt-2.5 border-t border-[#0D0D0D]/10 flex items-center justify-between gap-3">
+                <span className="font-mono-tech text-[10px] tracking-[0.16em] uppercase text-[#64625C] truncate">
+                  {discountCode && !appliedDiscount
+                    ? `Code ${discountCode} ready`
+                    : appliedDiscount
+                    ? `Saved with ${appliedDiscount.code}`
+                    : "Have a promo code?"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileSummaryOpen(false);
+                    document
+                      .getElementById("checkout-order-summary")
+                      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                  className="font-mono-tech text-[10px] tracking-[0.2em] uppercase text-[#0D0D0D] underline underline-offset-4 hover:opacity-70 transition-opacity flex-shrink-0"
+                >
+                  Promo &amp; Payment
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Error Alert */}
@@ -593,7 +703,10 @@ const CheckoutPage = () => {
           </div>
 
           {/* Right Column */}
-          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-4">
+          <div
+            id="checkout-order-summary"
+            className="lg:col-span-5 lg:sticky lg:top-28 space-y-4 scroll-mt-24"
+          >
             <OrderSummary
               cart={cart}
               selectedShippingRate={selectedShippingRate}

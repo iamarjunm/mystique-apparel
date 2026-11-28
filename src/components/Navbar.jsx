@@ -26,7 +26,7 @@ export default function Navbar() {
   const [featuredProducts, setFeaturedProducts] = useState([]);
 
   const { wishlist } = useWishlist();
-  const { cartCount, openCart, openSearch } = useCart();
+  const { cartCount, openCart, openSearch, isCartOpen, isSearchOpen } = useCart();
   const { user, userData, signOut } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -43,11 +43,17 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = isMobileMenuOpen ? "hidden" : "";
-    return () => {
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = "hidden";
+    } else if (!isCartOpen && !isSearchOpen) {
       document.body.style.overflow = "";
+    }
+    return () => {
+      if (!isCartOpen && !isSearchOpen) {
+        document.body.style.overflow = "";
+      }
     };
-  }, [isMobileMenuOpen]);
+  }, [isMobileMenuOpen, isCartOpen, isSearchOpen]);
 
   useEffect(() => {
     setIsMobileMenuOpen(false);
@@ -126,17 +132,17 @@ export default function Navbar() {
     <>
       <div className="w-full relative z-40">
         <header
-          className={`w-full h-[64px] flex items-center justify-between px-5 sm:px-8 md:px-12 transition-all duration-300 ${
+          className={`w-full h-[64px] flex items-center justify-between px-4 sm:px-8 md:px-12 transition-all duration-300 ${
             isHomeHeroOverlay
               ? "bg-transparent text-[#F4F2ED] border-b border-white/[0.1]"
               : "bg-[#F6F5F1]/95 backdrop-blur-md text-[#0D0D0D] border-b border-[#0D0D0D]/10"
           }`}
         >
           {/* Left: Navigation (Desktop) / Menu Trigger (Mobile) */}
-          <div className="flex items-center gap-8 flex-1">
+          <div className="flex items-center gap-8 flex-1 min-w-0">
             <button
               type="button"
-              className="md:hidden p-1 transition-opacity hover:opacity-65"
+              className="md:hidden -ml-2 w-10 h-10 flex items-center justify-center transition-opacity hover:opacity-65"
               onClick={() => setIsMobileMenuOpen(true)}
               aria-label="Open menu"
             >
@@ -187,27 +193,27 @@ export default function Navbar() {
           </div>
 
           {/* Center: Iconic Brand Wordmark Logo */}
-          <Link href="/" className="flex items-center justify-center group">
+          <Link href="/" className="flex items-center justify-center group flex-shrink-0">
             <img
               src="https://cdn.shopify.com/s/files/1/0591/7045/5631/files/mystique_white.webp?v=1717770206"
               alt="Mystique Apparel"
-              className={`h-9 md:h-11 object-contain transition-all duration-300 group-hover:opacity-75 ${
+              className={`h-8 sm:h-9 md:h-11 object-contain transition-all duration-300 group-hover:opacity-75 ${
                 isHomeHeroOverlay ? "" : "brightness-0"
               }`}
             />
           </Link>
 
           {/* Right: Utility Actions */}
-          <div className="flex items-center justify-end gap-4 sm:gap-5 flex-1">
+          <div className="flex items-center justify-end gap-1.5 sm:gap-5 flex-1 min-w-0">
             {/* Search */}
             <button
               type="button"
               onClick={openSearch}
-              className="flex items-center gap-2 transition-opacity hover:opacity-65"
+              className="flex items-center justify-center gap-2 min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 transition-opacity hover:opacity-65"
               aria-label="Search archive"
               title="Search (Ctrl+K)"
             >
-              <FiSearch className="text-[16px] stroke-[1.6px]" />
+              <FiSearch className="text-[17px] sm:text-[16px] stroke-[1.6px]" />
               <span className="hidden lg:inline font-mono-tech text-[10px] tracking-[0.18em] uppercase opacity-65">
                 Search
               </span>
@@ -216,13 +222,13 @@ export default function Navbar() {
             {/* Wishlist */}
             <Link
               href="/wishlist"
-              className="relative transition-opacity hover:opacity-65 p-1"
+              className="relative flex items-center justify-center min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 transition-opacity hover:opacity-65 sm:p-1"
               aria-label="Wishlist"
             >
-              <FiHeart className="text-[16px] stroke-[1.6px]" />
+              <FiHeart className="text-[17px] sm:text-[16px] stroke-[1.6px]" />
               {wishlist.length > 0 && (
                 <span
-                  className={`absolute -top-0.5 -right-1 min-w-[15px] h-[15px] px-1 text-[9px] font-mono-tech font-semibold flex items-center justify-center ${
+                  className={`absolute top-0.5 right-0 sm:-top-0.5 sm:-right-1 min-w-[15px] h-[15px] px-1 text-[9px] font-mono-tech font-semibold flex items-center justify-center ${
                     isHomeHeroOverlay
                       ? "bg-[#F4F2ED] text-[#0A0A0A]"
                       : "bg-[#0D0D0D] text-[#F6F5F1]"
@@ -298,11 +304,11 @@ export default function Navbar() {
             <button
               type="button"
               onClick={openCart}
-              className="relative flex items-center gap-1.5 transition-opacity hover:opacity-65 p-1"
+              className="relative flex items-center justify-center gap-1 sm:gap-1.5 min-h-[36px] px-1 transition-opacity hover:opacity-65"
               aria-label="Open shopping bag"
             >
-              <FiShoppingBag className="text-[16px] stroke-[1.6px]" />
-              <span className="font-mono-tech text-[10px] tracking-[0.12em]">
+              <FiShoppingBag className="text-[17px] sm:text-[16px] stroke-[1.6px]" />
+              <span className="font-mono-tech text-[10px] tracking-[0.1em]">
                 ({cartCount})
               </span>
             </button>
@@ -460,21 +466,21 @@ export default function Navbar() {
 
       {/* MOBILE MENU DRAWER (Studio Alabaster) */}
       <div
-        className={`fixed inset-0 bg-[#F6F5F1] text-[#0D0D0D] flex flex-col transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] z-[75] md:hidden ${
+        className={`fixed inset-0 h-[100dvh] bg-[#F6F5F1] text-[#0D0D0D] flex flex-col transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] z-[75] md:hidden ${
           isMobileMenuOpen ? "translate-x-0" : "-translate-x-full pointer-events-none"
         }`}
       >
-        <div className="flex justify-between items-center px-6 py-4 border-b border-[#0D0D0D]/10 h-[64px]">
+        <div className="flex justify-between items-center px-5 py-4 border-b border-[#0D0D0D]/10 min-h-[64px] pt-[max(1rem,env(safe-area-inset-top))] flex-shrink-0">
           <Link href="/" onClick={() => setIsMobileMenuOpen(false)}>
             <img
               src="https://cdn.shopify.com/s/files/1/0591/7045/5631/files/mystique_white.webp?v=1717770206"
               alt="Mystique Apparel"
-              className="h-9 object-contain brightness-0"
+              className="h-8 object-contain brightness-0"
             />
           </Link>
           <button
             type="button"
-            className="p-2 text-[#0D0D0D]"
+            className="w-10 h-10 -mr-2 flex items-center justify-center text-[#0D0D0D]"
             onClick={() => setIsMobileMenuOpen(false)}
             aria-label="Close menu"
           >
@@ -482,7 +488,7 @@ export default function Navbar() {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-7 space-y-7">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] space-y-6">
           <button
             type="button"
             onClick={() => {

@@ -60,11 +60,11 @@ export default function CartDrawer() {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full max-w-md h-full bg-[#F6F5F1] text-[#0D0D0D] border-l border-[#0D0D0D]/12 shadow-[-20px_0_60px_rgba(0,0,0,0.18)] flex flex-col"
+            className="relative z-10 w-full max-w-md h-[100dvh] bg-[#F6F5F1] text-[#0D0D0D] border-l border-[#0D0D0D]/12 shadow-[-20px_0_60px_rgba(0,0,0,0.18)] flex flex-col"
             aria-label="Shopping Bag"
           >
             {/* Header */}
-            <div className="px-6 py-5 border-b border-[#0D0D0D]/10 flex items-center justify-between">
+            <div className="px-5 sm:px-6 py-4 sm:py-5 pt-[max(1rem,env(safe-area-inset-top))] border-b border-[#0D0D0D]/10 flex items-center justify-between flex-shrink-0">
               <div>
                 <h2 className="font-display italic text-2xl text-[#0D0D0D] leading-none">
                   Shopping Bag
@@ -116,7 +116,7 @@ export default function CartDrawer() {
             )}
 
             {/* Items List */}
-            <div className="flex-1 overflow-y-auto px-6 py-5 divide-y divide-[#0D0D0D]/10">
+            <div className="flex-1 overflow-y-auto overscroll-contain px-5 sm:px-6 py-5 divide-y divide-[#0D0D0D]/10">
               {cart.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center py-12">
                   <ShoppingBag className="w-7 h-7 text-[#0D0D0D]/30 mb-4 stroke-[1.25px]" />
@@ -155,7 +155,7 @@ export default function CartDrawer() {
                           className="w-20 h-24 bg-[#EAE8E2] border border-[#0D0D0D]/8 flex-shrink-0 overflow-hidden"
                         >
                           <img
-                            src={item.image || "https://picsum.photos/200/260"}
+                            src={item.image || "/images/atelier-fabric.jpg"}
                             alt={item.title}
                             className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
                           />
@@ -173,10 +173,10 @@ export default function CartDrawer() {
                             <button
                               type="button"
                               onClick={() => removeFromCart(item.variantId, item.size, item.color)}
-                              className="text-[#64625C] hover:text-[#0D0D0D] transition-colors p-0.5"
+                              className="text-[#64625C] hover:text-[#0D0D0D] transition-colors p-2 -mr-2 -mt-1.5"
                               aria-label="Remove item"
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
+                              <Trash2 className="w-4 h-4" />
                             </button>
                           </div>
 
@@ -195,21 +195,21 @@ export default function CartDrawer() {
                               <button
                                 type="button"
                                 onClick={() => handleQty(item, item.quantity - 1)}
-                                className="w-7 h-7 flex items-center justify-center text-[#0D0D0D] hover:bg-[#0D0D0D] hover:text-[#F6F5F1] transition-colors"
+                                className="w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center text-[#0D0D0D] hover:bg-[#0D0D0D] hover:text-[#F6F5F1] transition-colors"
                                 aria-label="Decrease quantity"
                               >
-                                <Minus className="w-3 h-3" />
+                                <Minus className="w-3.5 h-3.5" />
                               </button>
-                              <span className="font-mono-tech text-[11px] text-[#0D0D0D] w-7 text-center">
+                              <span className="font-mono-tech text-[11px] text-[#0D0D0D] w-8 text-center">
                                 {item.quantity}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => handleQty(item, item.quantity + 1)}
-                                className="w-7 h-7 flex items-center justify-center text-[#0D0D0D] hover:bg-[#0D0D0D] hover:text-[#F6F5F1] transition-colors"
+                                className="w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center text-[#0D0D0D] hover:bg-[#0D0D0D] hover:text-[#F6F5F1] transition-colors"
                                 aria-label="Increase quantity"
                               >
-                                <Plus className="w-3 h-3" />
+                                <Plus className="w-3.5 h-3.5" />
                               </button>
                             </div>
 
@@ -227,7 +227,7 @@ export default function CartDrawer() {
 
             {/* Footer */}
             {cart.length > 0 && (
-              <div className="p-6 border-t border-[#0D0D0D]/12 bg-white space-y-4">
+              <div className="p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] border-t border-[#0D0D0D]/12 bg-white space-y-4 flex-shrink-0">
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs text-[#64625C]">
                     <span>Estimated Shipping</span>

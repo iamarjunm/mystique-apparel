@@ -39,6 +39,7 @@ const DEFAULT_LOOK = {
 export default function HeroNew() {
   const heroRef = useRef(null);
   const cardRef = useRef(null);
+  const touchStartRef = useRef({ x: 0, y: 0 });
 
   const [heroData, setHeroData] = useState(DEFAULT_HERO);
   const [featuredLook, setFeaturedLook] = useState(DEFAULT_LOOK);
@@ -112,17 +113,19 @@ export default function HeroNew() {
       {
         id: "the-void",
         navLabel: "01 / THE VOID",
+        mobileNavLabel: "01 / VOID",
         eyebrow: "01 // SEASON ARCHIVE — DROP 04",
         heading1: heroData.heading1 || DEFAULT_HERO.heading1,
         heading2: heroData.heading2 || DEFAULT_HERO.heading2,
         description: heroData.description || DEFAULT_HERO.description,
         image: primaryImage,
-        imagePosition: "object-[70%_center] sm:object-center",
+        imagePosition: "object-[74%_20%] sm:object-center",
         alt: "Mystique Apparel Cinema Noir Campaign",
       },
       {
         id: "the-silhouette",
         navLabel: "02 / THE SILHOUETTE",
+        mobileNavLabel: "02 / FORM",
         eyebrow: "02 // ARCHITECTURAL WEIGHT",
         heading1: "Architectural",
         heading2: "Weight",
@@ -135,6 +138,7 @@ export default function HeroNew() {
       {
         id: "240-gsm-craft",
         navLabel: "03 / 240 GSM CRAFT",
+        mobileNavLabel: "03 / 240 GSM",
         eyebrow: "03 // MATERIAL STUDY — BIO-WASHED",
         heading1: "Crafted",
         heading2: "In Shadow",
@@ -197,11 +201,33 @@ export default function HeroNew() {
     }
   };
 
+  const handleTouchStart = (e) => {
+    const touch = e.touches?.[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleTouchEnd = (e) => {
+    const touch = e.changedTouches?.[0];
+    if (!touch) return;
+    const dx = touch.clientX - touchStartRef.current.x;
+    const dy = touch.clientY - touchStartRef.current.y;
+    if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) {
+        setActiveSlide((prev) => (prev + 1) % slides.length);
+      } else {
+        setActiveSlide((prev) => (prev - 1 + slides.length) % slides.length);
+      }
+    }
+  };
+
   const lookHref = featuredLook.slug ? `/product/${featuredLook.slug}` : "/shop";
 
   return (
     <section
       ref={heroRef}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
       className="relative -mt-[96px] pt-[96px] min-h-[100svh] flex flex-col justify-between overflow-hidden bg-[#0A0A0A] text-[#F4F2ED]"
     >
       {/* FULL-CLARITY 3-SLIDE CINEMA PHOTOGRAPHY STAGE */}
@@ -229,10 +255,10 @@ export default function HeroNew() {
           </motion.div>
         </AnimatePresence>
 
-        {/* Directional Left-Only Scrim so Right-Side Model & Garments Stay Razor-Sharp */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0A0A0A]/90 via-[#0A0A0A]/35 to-transparent" />
-        {/* Subtle Bottom & Top Edge Vignette for Navigation & Progress Bar Readability */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0A0A]/92 via-transparent to-[#0A0A0A]/40" />
+        {/* Bottom-Up Scrim on Mobile for Upper Model Clarity; Left-Only Scrim on Desktop */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0A0A]/96 via-[#0A0A0A]/45 to-[#0A0A0A]/25 sm:bg-gradient-to-r sm:from-[#0A0A0A]/90 sm:via-[#0A0A0A]/35 sm:to-transparent" />
+        {/* Subtle Bottom & Top Edge Vignette on Desktop for Navigation & Progress Bar Readability */}
+        <div className="hidden sm:block pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0A0A]/92 via-transparent to-[#0A0A0A]/40" />
       </motion.div>
 
       {/* Subtle Cinema Film Grain */}
@@ -270,7 +296,7 @@ export default function HeroNew() {
       {/* FOREGROUND EDITORIAL COMPOSITION */}
       <motion.div
         style={{ opacity: contentOpacity, y: contentY }}
-        className="relative z-10 max-w-[1380px] w-full mx-auto px-5 sm:px-8 lg:px-14 my-auto py-10 sm:py-14"
+        className="relative z-10 max-w-[1380px] w-full mx-auto px-5 sm:px-8 lg:px-14 mt-auto sm:my-auto py-6 sm:py-14"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
           {/* Left-Aligned Monumental Runway Typography */}
@@ -283,15 +309,15 @@ export default function HeroNew() {
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
               >
-                <p className="font-mono-tech text-[10px] sm:text-[11px] tracking-[0.32em] uppercase text-[#F4F2ED]/75 mb-5 sm:mb-6">
+                <p className="font-mono-tech text-[10px] sm:text-[11px] tracking-[0.32em] uppercase text-[#F4F2ED]/75 mb-4 sm:mb-6">
                   {currentSlide.eyebrow}
                 </p>
 
                 <h1 className="flex flex-col items-start">
-                  <span className="block font-display text-[3.35rem] xs:text-[4rem] sm:text-[5.4rem] md:text-[6.5rem] lg:text-[7.5rem] font-semibold tracking-[-0.03em] uppercase text-[#F4F2ED] leading-[0.88]">
+                  <span className="block font-display text-[clamp(2.25rem,9.2vw,7.4rem)] font-semibold tracking-[-0.03em] uppercase text-[#F4F2ED] leading-[0.88]">
                     {currentSlide.heading1}
                   </span>
-                  <span className="block mt-1 sm:mt-2 pl-0 sm:pl-8 lg:pl-14 font-display italic text-[3.35rem] xs:text-[4rem] sm:text-[5.4rem] md:text-[6.5rem] lg:text-[7.5rem] font-normal tracking-[-0.02em] text-[#F4F2ED] leading-[0.94]">
+                  <span className="block mt-1 sm:mt-2 pl-0 sm:pl-8 lg:pl-14 font-display italic text-[clamp(2.25rem,9.2vw,7.4rem)] font-normal tracking-[-0.02em] text-[#F4F2ED] leading-[0.94]">
                     {currentSlide.heading2}
                   </span>
                 </h1>
@@ -415,13 +441,14 @@ export default function HeroNew() {
               >
                 <div className="flex items-center justify-between mb-2.5">
                   <span
-                    className={`font-mono-tech text-[9px] sm:text-[10px] tracking-[0.22em] sm:tracking-[0.26em] uppercase transition-colors duration-300 truncate ${
+                    className={`font-mono-tech text-[9px] sm:text-[10px] tracking-[0.18em] sm:tracking-[0.26em] uppercase transition-colors duration-300 truncate ${
                       isActive
                         ? "text-[#F4F2ED]"
                         : "text-[#F4F2ED]/45 group-hover:text-[#F4F2ED]/80"
                     }`}
                   >
-                    {slide.navLabel}
+                    <span className="sm:hidden">{slide.mobileNavLabel}</span>
+                    <span className="hidden sm:inline">{slide.navLabel}</span>
                   </span>
                 </div>
 

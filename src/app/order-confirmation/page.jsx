@@ -15,6 +15,7 @@ import {
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import formatCurrency from "@/lib/formatCurrency";
+import { clearUnlockedReward } from "@/lib/promoVaultStorage";
 import { toast } from "react-toastify";
 
 const LoadingSpinner = () => (
@@ -114,7 +115,7 @@ const OrderContent = ({ orderDetails }) => {
           <div className="w-14 h-14 rounded-[2px] bg-[#1A5D3A]/10 border border-[#1A5D3A]/25 flex items-center justify-center mx-auto mb-5">
             <CheckCircle2 className="h-7 w-7 text-[#1A5D3A]" />
           </div>
-          <span className="font-mono-tech text-[10px] tracking-[0.32em] uppercase text-[#1A5D3A] block mb-2.5">
+          <span className="font-mono-tech text-[10px] tracking-[0.32em] uppercase text-[#1A5D3A] block mb-2.5 break-words">
             Order Confirmed // #{orderDetails?.orderNumber}
           </span>
           <h1 className="font-display italic text-4xl sm:text-5xl font-semibold text-[#0D0D0D] mb-3 tracking-[-0.015em]">
@@ -124,12 +125,12 @@ const OrderContent = ({ orderDetails }) => {
             Your Mystique pieces are being prepared and hand-inspected at our atelier. A confirmation receipt has been dispatched to your email.
           </p>
 
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <div className="mt-8 flex flex-col sm:flex-row flex-wrap justify-center gap-3">
             <button
               type="button"
               onClick={downloadInvoice}
               disabled={downloadingPDF}
-              className="inline-flex items-center gap-2 bg-[#0D0D0D] text-[#F6F5F1] px-7 py-3.5 rounded-[2px] font-body text-[11px] font-semibold tracking-[0.22em] uppercase hover:bg-[#262626] transition-colors disabled:opacity-50"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#0D0D0D] text-[#F6F5F1] px-7 py-3.5 rounded-[2px] font-body text-[11px] font-semibold tracking-[0.22em] uppercase hover:bg-[#262626] transition-colors disabled:opacity-50"
             >
               {downloadingPDF ? (
                 <>
@@ -145,7 +146,7 @@ const OrderContent = ({ orderDetails }) => {
             </button>
             <Link
               href="/shop"
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[2px] border border-[#0D0D0D]/25 text-[#0D0D0D] hover:border-[#0D0D0D] font-body text-[11px] font-semibold tracking-[0.22em] uppercase transition-colors"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-[2px] border border-[#0D0D0D]/25 text-[#0D0D0D] hover:border-[#0D0D0D] font-body text-[11px] font-semibold tracking-[0.22em] uppercase transition-colors"
             >
               <span>Continue Exploring</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -155,70 +156,70 @@ const OrderContent = ({ orderDetails }) => {
 
         {/* Details Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-          <div className="bg-white border border-[#0D0D0D]/12 rounded-[2px] p-6 sm:p-7 space-y-4">
+          <div className="bg-white border border-[#0D0D0D]/12 rounded-[2px] p-5 sm:p-7 space-y-4">
             <h2 className="font-display italic text-2xl text-[#0D0D0D] flex items-center gap-2.5 pb-3.5 border-b border-[#0D0D0D]/10">
               <CreditCard className="h-4 w-4 text-[#0D0D0D]" />
               <span>Order Dossier</span>
             </h2>
             <div className="space-y-3 text-xs sm:text-sm">
-              <div className="flex justify-between">
-                <span className="text-[#64625C]">Reference</span>
-                <span className="font-mono-tech text-[#0D0D0D]">
+              <div className="flex justify-between gap-3">
+                <span className="text-[#64625C] flex-shrink-0">Reference</span>
+                <span className="font-mono-tech text-[#0D0D0D] text-right break-words min-w-0">
                   #{orderDetails?.orderNumber}
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-[#64625C]">Placed</span>
-                <span className="text-[#0D0D0D]">
+              <div className="flex justify-between gap-3">
+                <span className="text-[#64625C] flex-shrink-0">Placed</span>
+                <span className="text-[#0D0D0D] text-right break-words min-w-0">
                   {formatDate(orderDetails?.createdAt)}
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-[#64625C]">Status</span>
-                <span className="capitalize text-[#1A5D3A] font-medium">
+              <div className="flex justify-between gap-3">
+                <span className="text-[#64625C] flex-shrink-0">Status</span>
+                <span className="capitalize text-[#1A5D3A] font-medium text-right break-words min-w-0">
                   {orderDetails?.paymentStatus?.replace(/_/g, " ").toLowerCase() ||
                     "Confirmed"}
                 </span>
               </div>
 
               <div className="pt-3 border-t border-[#0D0D0D]/10 space-y-2">
-                <div className="flex justify-between text-[#64625C]">
+                <div className="flex justify-between gap-3 text-[#64625C]">
                   <span>Subtotal</span>
-                  <span className="text-[#0D0D0D]">
+                  <span className="text-[#0D0D0D] text-right">
                     {formatCurrency(orderDetails?.subtotal || 0)}
                   </span>
                 </div>
-                <div className="flex justify-between text-[#64625C]">
+                <div className="flex justify-between gap-3 text-[#64625C]">
                   <span>Shipping</span>
-                  <span className={!orderDetails?.shippingCost ? "text-[#1A5D3A] font-medium" : "text-[#0D0D0D]"}>
+                  <span className={`${!orderDetails?.shippingCost ? "text-[#1A5D3A] font-medium" : "text-[#0D0D0D]"} text-right`}>
                     {orderDetails?.shippingCost > 0
                       ? formatCurrency(orderDetails.shippingCost)
                       : "FREE"}
                   </span>
                 </div>
                 {orderDetails?.discountAmount > 0 && (
-                  <div className="flex justify-between text-[#1A5D3A]">
-                    <span>
+                  <div className="flex justify-between gap-3 text-[#1A5D3A]">
+                    <span className="break-words min-w-0">
                       Discount
                       {orderDetails?.discountCode ? ` (${orderDetails.discountCode})` : ""}
                     </span>
-                    <span>-{formatCurrency(orderDetails.discountAmount)}</span>
+                    <span className="text-right flex-shrink-0">-{formatCurrency(orderDetails.discountAmount)}</span>
                   </div>
                 )}
               </div>
 
-              <div className="flex justify-between items-baseline pt-3.5 border-t border-[#0D0D0D]/12">
+              <div className="flex justify-between items-baseline gap-3 pt-3.5 border-t border-[#0D0D0D]/12">
                 <span className="font-mono-tech text-[10px] tracking-[0.2em] uppercase text-[#64625C]">
                   Total Paid
                 </span>
-                <span className="font-display text-2xl font-semibold text-[#0D0D0D]">
+                <span className="font-display text-2xl font-semibold text-[#0D0D0D] text-right">
                   {formatCurrency(orderDetails?.total || 0)}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="bg-white border border-[#0D0D0D]/12 rounded-[2px] p-6 sm:p-7 space-y-4">
+          <div className="bg-white border border-[#0D0D0D]/12 rounded-[2px] p-5 sm:p-7 space-y-4">
             <h2 className="font-display italic text-2xl text-[#0D0D0D] flex items-center gap-2.5 pb-3.5 border-b border-[#0D0D0D]/10">
               {requiresShipping ? (
                 <Truck className="h-4 w-4 text-[#0D0D0D]" />
@@ -230,26 +231,28 @@ const OrderContent = ({ orderDetails }) => {
 
             {requiresShipping ? (
               <div className="space-y-3 text-xs sm:text-sm">
-                <div className="flex justify-between">
-                  <span className="text-[#64625C]">Method</span>
-                  <span className="text-[#0D0D0D] font-medium">{orderDetails?.shippingMethod}</span>
+                <div className="flex justify-between gap-3">
+                  <span className="text-[#64625C] flex-shrink-0">Method</span>
+                  <span className="text-[#0D0D0D] font-medium text-right break-words min-w-0">
+                    {orderDetails?.shippingMethod}
+                  </span>
                 </div>
                 {orderDetails?.trackingInfo ? (
                   <>
-                    <div className="flex justify-between">
-                      <span className="text-[#64625C]">Tracking</span>
+                    <div className="flex justify-between gap-3">
+                      <span className="text-[#64625C] flex-shrink-0">Tracking</span>
                       <a
                         href={orderDetails.trackingInfo.trackingUrl || "#"}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[#0D0D0D] underline underline-offset-4 font-mono-tech"
+                        className="text-[#0D0D0D] underline underline-offset-4 font-mono-tech text-right break-all min-w-0"
                       >
                         {orderDetails.trackingInfo.trackingId}
                       </a>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#64625C]">Shipment Status</span>
-                      <span className="capitalize text-[#0D0D0D] font-medium">
+                    <div className="flex justify-between gap-3">
+                      <span className="text-[#64625C] flex-shrink-0">Shipment Status</span>
+                      <span className="capitalize text-[#0D0D0D] font-medium text-right break-words min-w-0">
                         {orderDetails.trackingInfo.status}
                       </span>
                     </div>
@@ -351,6 +354,7 @@ const OrderConfirmationContent = () => {
         const data = await fetchOrderDetails(orderId);
         setOrderDetails(data);
         clearCart();
+        clearUnlockedReward();
       } catch (err) {
         setError(err.message);
       } finally {

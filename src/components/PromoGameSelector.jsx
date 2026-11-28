@@ -42,7 +42,7 @@ const GAME_MAP = {
   "neon-vault": NeonVaultGame,
 };
 
-const PromoGameSelector = ({ isOpen, onClose }) => {
+const PromoGameSelector = ({ isOpen, onClose, onInviteVisibleChange }) => {
   const { user, loading: authLoading } = useAuth();
   const [settings, setSettings] = useState(null);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
@@ -136,6 +136,19 @@ const PromoGameSelector = ({ isOpen, onClose }) => {
   const activeGameId = promo?.activeGame || "mystery-box";
   const activeGameMeta =
     GAME_CATALOG[activeGameId] || GAME_CATALOG["mystery-box"];
+
+  const isInviteVisible = Boolean(
+    settingsLoaded && isEnabled && showInvite && !showModal
+  );
+
+  useEffect(() => {
+    onInviteVisibleChange?.(isInviteVisible);
+    return () => {
+      if (isInviteVisible) {
+        onInviteVisibleChange?.(false);
+      }
+    };
+  }, [isInviteVisible, onInviteVisibleChange]);
 
   // Compute current play status (re-evaluated whenever playTick, settings, or user changes)
   const playStatus = settingsLoaded
@@ -241,7 +254,7 @@ const PromoGameSelector = ({ isOpen, onClose }) => {
             exit={{ opacity: 0, y: 14 }}
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             aria-label="Atelier Vault Invitation"
-            className="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-[60] w-[calc(100vw-2.5rem)] max-w-[345px] bg-[#0A0A0A] border border-white/[0.22] text-[#F4F2ED] shadow-[0_24px_65px_rgba(0,0,0,0.72)] rounded-none p-5"
+            className="fixed left-3 right-3 sm:left-auto sm:right-7 sm:w-[345px] bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-7 z-[45] bg-[#0A0A0A] border border-white/[0.22] text-[#F4F2ED] shadow-[0_24px_65px_rgba(0,0,0,0.72)] rounded-none p-5"
           >
             {/* Corner Registration Marks */}
             <span className="pointer-events-none absolute top-2 left-2 w-2 h-2 border-t border-l border-[#F4F2ED]/35" />

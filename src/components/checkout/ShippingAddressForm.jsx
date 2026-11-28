@@ -150,9 +150,15 @@ const ShippingAddressForm = ({ user, updateAddress, onSubmit, initialAddress, in
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
+    let nextValue = type === "checkbox" ? checked : value;
+    if (name === "zip") {
+      nextValue = String(value).replace(/\D/g, "").slice(0, 6);
+    } else if (name === "phone") {
+      nextValue = String(value).replace(/\D/g, "").slice(0, 10);
+    }
     setFormData((prev) => ({
       ...prev,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: nextValue,
     }));
   };
 
@@ -354,7 +360,7 @@ const ShippingAddressForm = ({ user, updateAddress, onSubmit, initialAddress, in
                     }`}
                     onClick={() => handleSelectAddress(address)}
                   >
-                    <div className="flex justify-between items-start gap-4">
+                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 sm:gap-4">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <p className="font-body font-semibold text-[#0D0D0D] text-sm">
@@ -366,7 +372,7 @@ const ShippingAddressForm = ({ user, updateAddress, onSubmit, initialAddress, in
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-[#64625C] mt-1.5 leading-relaxed">
+                        <p className="text-xs text-[#64625C] mt-1.5 leading-relaxed break-words">
                           {address.address1}
                           {address.address2 && `, ${address.address2}`}
                         </p>
@@ -379,7 +385,7 @@ const ShippingAddressForm = ({ user, updateAddress, onSubmit, initialAddress, in
                         </p>
                       </div>
 
-                      <div className="flex flex-col gap-2 flex-shrink-0">
+                      <div className="flex flex-row sm:flex-col gap-2 flex-shrink-0 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-[#0D0D0D]/8">
                         <button
                           type="button"
                           onClick={(e) => {
@@ -387,7 +393,7 @@ const ShippingAddressForm = ({ user, updateAddress, onSubmit, initialAddress, in
                             e.stopPropagation();
                             handleSelectAddress(address);
                           }}
-                          className={`inline-flex items-center justify-center gap-1 px-3.5 py-1.5 text-[10px] font-mono-tech uppercase tracking-[0.16em] rounded-[2px] transition-colors ${
+                          className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-1 px-3.5 py-2 sm:py-1.5 text-[10px] font-mono-tech uppercase tracking-[0.16em] rounded-[2px] transition-colors ${
                             isSelected
                               ? "bg-[#0D0D0D] text-[#F6F5F1]"
                               : "border border-[#0D0D0D]/25 text-[#0D0D0D] hover:border-[#0D0D0D]"
@@ -409,7 +415,7 @@ const ShippingAddressForm = ({ user, updateAddress, onSubmit, initialAddress, in
                             e.stopPropagation();
                             handleEditAddress(address);
                           }}
-                          className="px-3.5 py-1.5 text-[10px] font-mono-tech uppercase tracking-[0.16em] border border-[#0D0D0D]/18 text-[#64625C] hover:text-[#0D0D0D] hover:border-[#0D0D0D] rounded-[2px] transition-colors"
+                          className="flex-1 sm:flex-none px-3.5 py-2 sm:py-1.5 text-[10px] font-mono-tech uppercase tracking-[0.16em] border border-[#0D0D0D]/18 text-[#64625C] hover:text-[#0D0D0D] hover:border-[#0D0D0D] rounded-[2px] transition-colors"
                         >
                           Edit
                         </button>
@@ -470,6 +476,7 @@ const AddressFormContent = ({
         <input
           type="text"
           name="firstName"
+          autoComplete="given-name"
           value={formData.firstName}
           onChange={handleInputChange}
           className="input-atelier w-full px-4 py-3 rounded-[2px] text-sm"
@@ -483,6 +490,7 @@ const AddressFormContent = ({
         <input
           type="text"
           name="lastName"
+          autoComplete="family-name"
           value={formData.lastName}
           onChange={handleInputChange}
           className="input-atelier w-full px-4 py-3 rounded-[2px] text-sm"
@@ -498,6 +506,7 @@ const AddressFormContent = ({
       <input
         type="text"
         name="company"
+        autoComplete="organization"
         value={formData.company}
         onChange={handleInputChange}
         className="input-atelier w-full px-4 py-3 rounded-[2px] text-sm"
@@ -511,6 +520,7 @@ const AddressFormContent = ({
       <input
         type="text"
         name="address1"
+        autoComplete="address-line1"
         value={formData.address1}
         onChange={handleInputChange}
         placeholder="House number and street name"
@@ -526,6 +536,7 @@ const AddressFormContent = ({
       <input
         type="text"
         name="address2"
+        autoComplete="address-line2"
         value={formData.address2}
         onChange={handleInputChange}
         placeholder="Apartment, floor, landmark"
@@ -541,6 +552,7 @@ const AddressFormContent = ({
         <input
           type="text"
           name="city"
+          autoComplete="address-level2"
           value={formData.city}
           onChange={handleInputChange}
           className="input-atelier w-full px-4 py-3 rounded-[2px] text-sm"
@@ -554,6 +566,7 @@ const AddressFormContent = ({
         <input
           type="text"
           name="province"
+          autoComplete="address-level1"
           value={formData.province}
           onChange={handleInputChange}
           className="input-atelier w-full px-4 py-3 rounded-[2px] text-sm"
@@ -567,6 +580,8 @@ const AddressFormContent = ({
         <input
           type="text"
           name="zip"
+          inputMode="numeric"
+          autoComplete="postal-code"
           value={formData.zip}
           onChange={handleInputChange}
           placeholder="6 digits"
@@ -594,10 +609,12 @@ const AddressFormContent = ({
           <input
             type="tel"
             name="phone"
+            inputMode="tel"
+            autoComplete="tel-national"
             value={formData.phone}
             onChange={handleInputChange}
             placeholder="10 digits"
-            className="input-atelier flex-1 px-4 py-3 rounded-r-[2px] border-l-0 text-sm font-mono-tech"
+            className="input-atelier flex-1 min-w-0 px-4 py-3 rounded-r-[2px] border-l-0 text-sm font-mono-tech"
             required
             maxLength={10}
           />
@@ -618,12 +635,12 @@ const AddressFormContent = ({
       </div>
     </div>
 
-    <div className="flex justify-end gap-3 pt-4 border-t border-[#0D0D0D]/10">
+    <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 pt-4 border-t border-[#0D0D0D]/10">
       {handleCancelForm && (
         <button
           type="button"
           onClick={handleCancelForm}
-          className="px-5 py-2.5 border border-[#0D0D0D]/25 text-[#0D0D0D] rounded-[2px] hover:border-[#0D0D0D] transition-colors font-body text-[11px] font-semibold uppercase tracking-[0.2em]"
+          className="w-full sm:w-auto px-5 py-3 sm:py-2.5 border border-[#0D0D0D]/25 text-[#0D0D0D] rounded-[2px] hover:border-[#0D0D0D] transition-colors font-body text-[11px] font-semibold uppercase tracking-[0.2em]"
         >
           Cancel
         </button>
@@ -631,7 +648,7 @@ const AddressFormContent = ({
       <button
         type="button"
         onClick={handleSaveAddress}
-        className="px-6 py-2.5 bg-[#0D0D0D] text-[#F6F5F1] rounded-[2px] hover:bg-[#262626] transition-colors font-body text-[11px] font-semibold uppercase tracking-[0.2em] disabled:opacity-45 disabled:cursor-not-allowed"
+        className="w-full sm:w-auto px-6 py-3 sm:py-2.5 bg-[#0D0D0D] text-[#F6F5F1] rounded-[2px] hover:bg-[#262626] transition-colors font-body text-[11px] font-semibold uppercase tracking-[0.2em] disabled:opacity-45 disabled:cursor-not-allowed"
         disabled={loading}
       >
         {loading ? "Saving..." : isEditing ? "Update Address" : "Save & Use Address"}

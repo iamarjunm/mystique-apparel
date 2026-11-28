@@ -124,11 +124,11 @@ export default function AtelierCraft() {
                 </div>
 
                 {/* Stark Monochrome Toggle */}
-                <div className="inline-flex border border-white/[0.16] rounded-none bg-[#0A0A0A] self-start sm:self-auto">
+                <div className="grid grid-cols-2 w-full sm:w-auto sm:inline-flex border border-white/[0.16] rounded-none bg-[#0A0A0A]">
                   <button
                     type="button"
                     onClick={() => setSelectedGsm("standard")}
-                    className={`px-3.5 py-2 font-mono-tech text-[9px] uppercase tracking-[0.2em] transition-colors ${
+                    className={`px-2.5 sm:px-3.5 py-2.5 sm:py-2 font-mono-tech text-[9px] uppercase tracking-[0.18em] sm:tracking-[0.2em] text-center transition-colors ${
                       !isMystique
                         ? "bg-[#F4F2ED] text-[#0A0A0A] font-semibold"
                         : "text-[#8E8B84] hover:text-[#F4F2ED]"
@@ -139,7 +139,7 @@ export default function AtelierCraft() {
                   <button
                     type="button"
                     onClick={() => setSelectedGsm("mystique")}
-                    className={`px-3.5 py-2 font-mono-tech text-[9px] uppercase tracking-[0.2em] border-l border-white/[0.16] transition-colors ${
+                    className={`px-2.5 sm:px-3.5 py-2.5 sm:py-2 font-mono-tech text-[9px] uppercase tracking-[0.18em] sm:tracking-[0.2em] text-center border-l border-white/[0.16] transition-colors ${
                       isMystique
                         ? "bg-[#F4F2ED] text-[#0A0A0A] font-semibold"
                         : "text-[#8E8B84] hover:text-[#F4F2ED]"
@@ -153,7 +153,7 @@ export default function AtelierCraft() {
               <div className="space-y-5">
                 {/* Bar 1: Drape & Structure */}
                 <div>
-                  <div className="flex items-center justify-between text-xs mb-2">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-xs mb-2">
                     <span className="font-body text-[#8E8B84]">
                       Fabric Density &amp; Architectural Drape
                     </span>
@@ -172,7 +172,7 @@ export default function AtelierCraft() {
 
                 {/* Bar 2: Collar Retention */}
                 <div>
-                  <div className="flex items-center justify-between text-xs mb-2">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-xs mb-2">
                     <span className="font-body text-[#8E8B84]">
                       Collar Rib Tension &amp; Recovery
                     </span>
@@ -193,7 +193,7 @@ export default function AtelierCraft() {
 
                 {/* Bar 3: Opacity & Wash Longevity */}
                 <div>
-                  <div className="flex items-center justify-between text-xs mb-2">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-xs mb-2">
                     <span className="font-body text-[#8E8B84]">
                       Pigment Depth After 50 Washes
                     </span>

@@ -302,7 +302,7 @@ const CardFlipGame = ({
           </div>
 
           {/* 4x2 Cardstock Plate Grid */}
-          <div className="grid grid-cols-4 gap-2.5 sm:gap-3">
+          <div className="grid grid-cols-4 gap-2 sm:gap-3">
             {cards.map((card) => {
               const isMatched = matchedPairs.has(card.pair);
               const isFlipped = flippedIds.includes(card.id) || isMatched;
@@ -314,13 +314,14 @@ const CardFlipGame = ({
                   onClick={() => handleCardClick(card)}
                   disabled={isFlipped || isLocked}
                   aria-label={`Emblem plate ${card.plateCode}`}
-                  className="group relative h-24 sm:h-28 w-full text-left focus:outline-none disabled:cursor-default"
+                  className="group relative h-20 sm:h-28 w-full text-left focus:outline-none disabled:cursor-default"
                   style={{ perspective: "900px" }}
                 >
                   <div
                     className="relative w-full h-full"
                     style={{
                       transformStyle: "preserve-3d",
+                      WebkitTransformStyle: "preserve-3d",
                       transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
                       transition: "transform 0.52s cubic-bezier(0.16, 1, 0.3, 1)",
                     }}
@@ -328,7 +329,10 @@ const CardFlipGame = ({
                     {/* Face-Down Engraved Monogram Plate */}
                     <div
                       className="absolute inset-0 bg-[#121212] border border-white/[0.14] group-hover:border-[#F4F2ED]/65 group-hover:bg-[#1A1A1A] transition-colors flex flex-col items-center justify-center overflow-hidden"
-                      style={{ backfaceVisibility: "hidden" }}
+                      style={{
+                        backfaceVisibility: "hidden",
+                        WebkitBackfaceVisibility: "hidden",
+                      }}
                     >
                       <div
                         className="pointer-events-none absolute inset-0 opacity-[0.07]"
@@ -348,13 +352,14 @@ const CardFlipGame = ({
 
                     {/* Face-Up Bespoke Architectural Emblem */}
                     <div
-                      className={`absolute inset-0 border flex flex-col items-center justify-center gap-1.5 px-1 ${
+                      className={`absolute inset-0 border flex flex-col items-center justify-center gap-1 sm:gap-1.5 px-1 ${
                         isMatched
                           ? "bg-[#F4F2ED] text-[#0A0A0A] border-[#F4F2ED]"
                           : "bg-[#1A1A1A] text-[#F4F2ED] border-[#F4F2ED]/80"
                       }`}
                       style={{
                         backfaceVisibility: "hidden",
+                        WebkitBackfaceVisibility: "hidden",
                         transform: "rotateY(180deg)",
                       }}
                     >

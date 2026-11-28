@@ -6,12 +6,18 @@ export default async function sitemap() {
   // Fetch all products
   const products = await fetchProducts();
 
-  const productUrls = products.map((product) => ({
-    url: `${baseUrl}/product/${product.slug || product.id}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly",
-    priority: 0.8,
-  }));
+  const productUrls = (products || []).map((product) => {
+    const handle =
+      typeof product.slug === "string"
+        ? product.slug
+        : product.slug?.current || product.id;
+    return {
+      url: `${baseUrl}/product/${handle}`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.8,
+    };
+  });
 
   // Define static routes
   const staticRoutes = [
@@ -19,8 +25,6 @@ export default async function sitemap() {
     "/about",
     "/shop",
     "/contact",
-    "/collections",
-    "/categories",
     "/privacy-policy",
     "/terms-conditions",
     "/refund-policy",

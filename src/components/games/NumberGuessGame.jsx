@@ -228,7 +228,7 @@ const NumberGuessGame = ({
           </div>
 
           {/* 7 Monochrome Attempt Chips */}
-          <div className="grid grid-cols-7 gap-2">
+          <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
             {Array.from({ length: MAX_ATTEMPTS }).map((_, idx) => {
               const entry = guesses[idx];
               return (
@@ -264,7 +264,7 @@ const NumberGuessGame = ({
           </div>
 
           {/* Input + DECODE CTA */}
-          <form onSubmit={handleSubmit} className="flex gap-2.5">
+          <form onSubmit={handleSubmit} className="flex gap-2 sm:gap-2.5">
             <input
               type="number"
               inputMode="numeric"
@@ -274,13 +274,13 @@ const NumberGuessGame = ({
               onChange={(e) => setInput(e.target.value)}
               placeholder={`${formatTwoDigits(minBound)} – ${formatTwoDigits(maxBound)}`}
               disabled={isSubmitting || guesses.length >= MAX_ATTEMPTS}
-              className="input-noir flex-1 px-4 py-3.5 rounded-none font-mono-tech text-base tracking-[0.22em] text-center"
+              className="input-noir min-w-0 flex-1 px-3 sm:px-4 py-3.5 rounded-none font-mono-tech text-base tracking-[0.18em] sm:tracking-[0.22em] text-center"
               aria-label="Enter vault combination between 1 and 100"
             />
             <button
               type="submit"
               disabled={!input.trim() || isSubmitting || guesses.length >= MAX_ATTEMPTS}
-              className="px-6 sm:px-8 py-3.5 bg-[#F4F2ED] text-[#0A0A0A] hover:bg-white disabled:bg-[#1A1A1A] disabled:text-[#8E8B84] disabled:border disabled:border-white/[0.14] disabled:cursor-not-allowed font-mono-tech text-[11px] font-semibold tracking-[0.26em] uppercase transition-colors rounded-none"
+              className="flex-shrink-0 px-5 sm:px-8 py-3.5 bg-[#F4F2ED] text-[#0A0A0A] hover:bg-white disabled:bg-[#1A1A1A] disabled:text-[#8E8B84] disabled:border disabled:border-white/[0.14] disabled:cursor-not-allowed font-mono-tech text-[11px] font-semibold tracking-[0.24em] sm:tracking-[0.26em] uppercase transition-colors rounded-none"
             >
               {isSubmitting ? "..." : "DECODE"}
             </button>

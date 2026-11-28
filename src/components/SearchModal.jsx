@@ -71,7 +71,7 @@ export default function SearchModal() {
   return (
     <AnimatePresence>
       {isSearchOpen && (
-        <div className="fixed inset-0 z-[85] flex items-start justify-center pt-14 sm:pt-20 px-4">
+        <div className="fixed inset-0 z-[85] flex items-start justify-center pt-3 sm:pt-20 px-3 sm:px-4">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -91,22 +91,23 @@ export default function SearchModal() {
             {/* Input Bar */}
             <form
               onSubmit={handleSubmit}
-              className="flex items-center gap-3.5 px-6 py-5 border-b border-[#0D0D0D]/12 bg-white"
+              className="flex items-center gap-3 px-4 sm:px-6 py-4 sm:py-5 border-b border-[#0D0D0D]/12 bg-white"
             >
               <Search className="w-4 h-4 text-[#0D0D0D] flex-shrink-0" />
               <input
                 ref={inputRef}
-                type="text"
+                type="search"
+                enterKeyHint="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search archive pieces, silhouettes, colors..."
-                className="flex-1 bg-transparent text-[#0D0D0D] placeholder-[#64625C]/65 text-sm sm:text-base font-body outline-none"
+                placeholder="Search archive pieces, silhouettes..."
+                className="flex-1 min-w-0 bg-transparent text-[#0D0D0D] placeholder-[#64625C]/65 text-base font-body outline-none"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  className="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[#64625C] hover:text-[#0D0D0D]"
+                  className="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[#64625C] hover:text-[#0D0D0D] px-1 py-1"
                 >
                   Clear
                 </button>
@@ -114,7 +115,7 @@ export default function SearchModal() {
               <button
                 type="button"
                 onClick={closeSearch}
-                className="w-8 h-8 border border-[#0D0D0D]/15 flex items-center justify-center text-[#0D0D0D] hover:bg-[#0D0D0D] hover:text-[#F6F5F1] transition-colors"
+                className="w-9 h-9 sm:w-8 sm:h-8 border border-[#0D0D0D]/15 flex items-center justify-center text-[#0D0D0D] hover:bg-[#0D0D0D] hover:text-[#F6F5F1] transition-colors flex-shrink-0"
                 aria-label="Close search"
               >
                 <X className="w-4 h-4" />
@@ -122,7 +123,7 @@ export default function SearchModal() {
             </form>
 
             {/* Body */}
-            <div className="p-6 max-h-[70vh] overflow-y-auto space-y-6">
+            <div className="p-4 sm:p-6 max-h-[calc(100dvh-7.5rem)] sm:max-h-[70dvh] overflow-y-auto overscroll-contain space-y-6">
               <div>
                 <p className="font-mono-tech text-[9px] tracking-[0.3em] uppercase text-[#64625C] mb-3">
                   Popular Queries
@@ -194,7 +195,7 @@ export default function SearchModal() {
                         >
                           <div className="relative aspect-[3/4] overflow-hidden bg-[#EAE8E2] border border-[#0D0D0D]/8">
                             <img
-                              src={product.frontImage || "https://picsum.photos/400/520"}
+                              src={product.frontImage || "/images/atelier-fabric.jpg"}
                               alt={product.title}
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                             />
@@ -213,7 +214,7 @@ export default function SearchModal() {
               </div>
             </div>
 
-            <div className="px-6 py-3 bg-[#EAE8E2] border-t border-[#0D0D0D]/10 flex items-center justify-between text-[9px] text-[#64625C] font-mono-tech tracking-[0.2em]">
+            <div className="hidden sm:flex px-6 py-3 bg-[#EAE8E2] border-t border-[#0D0D0D]/10 items-center justify-between text-[9px] text-[#64625C] font-mono-tech tracking-[0.2em]">
               <span>ESC TO CLOSE</span>
               <span>ENTER TO SEARCH ARCHIVE</span>
             </div>

@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { toast } from "react-toastify";
 import { client } from "../../sanity";
+import { saveUnlockedReward } from "@/lib/promoVaultStorage";
 
 const DEFAULT_ANNOUNCEMENTS = [
   {
@@ -46,12 +48,26 @@ export default function AnnouncementBar() {
     fetchAnnouncements();
   }, []);
 
-  const handleCopyCode = (code) => {
+  const handleCopyCode = (item) => {
+    const code = item?.code;
     if (!code || typeof navigator === "undefined") return;
-    navigator.clipboard?.writeText(code).then(() => {
-      setCopiedCode(code);
-      setTimeout(() => setCopiedCode(null), 1800);
+    saveUnlockedReward({
+      code,
+      offerLabel: item.text || "Archive Dispatch Offer",
+      gameName: "Announcement Bar",
     });
+    navigator.clipboard
+      ?.writeText(code)
+      .then(() => {
+        setCopiedCode(code);
+        toast.success(`Code ${code} copied & saved for checkout`);
+        setTimeout(() => setCopiedCode(null), 1800);
+      })
+      .catch(() => {
+        setCopiedCode(code);
+        toast.success(`Code ${code} saved for checkout`);
+        setTimeout(() => setCopiedCode(null), 1800);
+      });
   };
 
   return (
@@ -70,8 +86,8 @@ export default function AnnouncementBar() {
                     {item.code && (
                       <button
                         type="button"
-                        onClick={() => handleCopyCode(item.code)}
-                        title="Click to copy promo code"
+                        onClick={() => handleCopyCode(item)}
+                        title="Click to copy & save promo code"
                         className="inline-flex items-center gap-1 px-2 py-0.5 border border-[#F4F2ED]/35 text-[#F4F2ED] hover:bg-[#F4F2ED] hover:text-[#0A0A0A] transition-colors font-mono-tech text-[9px] tracking-[0.18em] cursor-pointer"
                       >
                         {copiedCode === item.code ? (

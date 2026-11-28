@@ -118,9 +118,17 @@ export async function POST(req) {
       typeof shippingOption?.price === "string"
         ? parseFloat(shippingOption.price.replace(/[^\d.]/g, ""))
         : Number(shippingOption?.price);
-    const shippingCost = Number.isFinite(rawShippingPrice) ? rawShippingPrice : 0;
+    const shippingCost = discount?.freeShipping
+      ? 0
+      : Number.isFinite(rawShippingPrice)
+      ? rawShippingPrice
+      : 0;
     const discountAmount = Number(discount?.amount) || 0;
-    const finalTotal = Math.max(0, subtotal + shippingCost - discountAmount);
+    const computedTotal = Math.max(0, subtotal + shippingCost - discountAmount);
+    const finalTotal =
+      typeof totalAmount === "number" && Number.isFinite(totalAmount) && totalAmount >= 0
+        ? totalAmount
+        : computedTotal;
 
     console.log("💰 [CREATE ORDER] Pricing breakdown:", {
       subtotal,
@@ -213,6 +221,25 @@ export async function POST(req) {
 
     // Create the order in Sanity
     const createdOrder = await client.create(orderDoc);
+
+    // Increment usage counter on redeemed discount code (non-blocking)
+    if (discount?.code) {
+      try {
+        const matchedCode = await client.fetch(
+          `*[_type == "discountCode" && upper(code) == upper($code)][0]{ _id }`,
+          { code: String(discount.code).trim() }
+        );
+        if (matchedCode?._id) {
+          await client
+            .patch(matchedCode._id)
+            .setIfMissing({ timesUsed: 0 })
+            .inc({ timesUsed: 1 })
+            .commit();
+        }
+      } catch (discountUsageErr) {
+        console.warn("⚠️ [DISCOUNT] Could not increment timesUsed:", discountUsageErr.message);
+      }
+    }
     
     console.log("✅ [CREATE ORDER] Order created successfully:", {
       orderId: createdOrder._id,

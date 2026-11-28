@@ -25,9 +25,15 @@ const AddressSection = ({ userData, updateUserProfile }) => {
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
+    let nextValue = type === "checkbox" ? checked : value;
+    if (name === "postalCode") {
+      nextValue = String(value).replace(/\D/g, "").slice(0, 6);
+    } else if (name === "phone") {
+      nextValue = String(value).replace(/\D/g, "").slice(0, 10);
+    }
     setFormData((prev) => ({
       ...prev,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: nextValue,
     }));
   };
 
@@ -124,13 +130,20 @@ const AddressSection = ({ userData, updateUserProfile }) => {
   const handleEditAddress = (address, index) => {
     setEditIndex(index);
     setConfirmDeleteIndex(null);
+    const normalizedPhone = String(address.phone || "")
+      .replace(/^\+91\s?/, "")
+      .replace(/\D/g, "")
+      .slice(-10);
+    const normalizedPostal = String(address.postalCode || "")
+      .replace(/\D/g, "")
+      .slice(0, 6);
     setFormData({
       name: address.name || "",
-      phone: address.phone || "",
+      phone: normalizedPhone,
       street: address.street || "",
       city: address.city || "",
       state: address.state || "",
-      postalCode: address.postalCode || "",
+      postalCode: normalizedPostal,
       country: address.country || "India",
       isPrimary: !!address.isPrimary,
       _key: address._key,
@@ -160,8 +173,8 @@ const AddressSection = ({ userData, updateUserProfile }) => {
   };
 
   return (
-    <div className="bg-white border border-[#0D0D0D]/12 rounded-[2px] p-7 sm:p-10">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#0D0D0D]/10 pb-5 mb-8">
+    <div className="bg-white border border-[#0D0D0D]/12 rounded-[2px] p-5 sm:p-10">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#0D0D0D]/10 pb-5 mb-7 sm:mb-8">
         <div>
           <span className="font-mono-tech text-[10px] tracking-[0.26em] uppercase text-[#64625C] block mb-1">
             02 // Dispatch Book
@@ -174,7 +187,7 @@ const AddressSection = ({ userData, updateUserProfile }) => {
           <button
             type="button"
             onClick={handleAddNewAddress}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0D0D0D] text-[#F6F5F1] text-[10px] font-mono-tech font-semibold rounded-[2px] hover:bg-[#262626] transition-colors uppercase tracking-[0.2em]"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 bg-[#0D0D0D] text-[#F6F5F1] text-[10px] font-mono-tech font-semibold rounded-[2px] hover:bg-[#262626] transition-colors uppercase tracking-[0.2em]"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add New</span>
@@ -202,6 +215,7 @@ const AddressSection = ({ userData, updateUserProfile }) => {
               <input
                 type="text"
                 name="name"
+                autoComplete="name"
                 className="input-atelier w-full px-4 py-3 rounded-[2px] text-sm"
                 value={formData.name}
                 onChange={handleInputChange}
@@ -216,6 +230,8 @@ const AddressSection = ({ userData, updateUserProfile }) => {
               <input
                 type="tel"
                 name="phone"
+                inputMode="tel"
+                autoComplete="tel-national"
                 className="input-atelier w-full px-4 py-3 rounded-[2px] text-sm font-mono-tech"
                 value={formData.phone}
                 onChange={handleInputChange}
@@ -232,6 +248,7 @@ const AddressSection = ({ userData, updateUserProfile }) => {
             <input
               type="text"
               name="street"
+              autoComplete="street-address"
               className="input-atelier w-full px-4 py-3 rounded-[2px] text-sm"
               value={formData.street}
               onChange={handleInputChange}
@@ -247,6 +264,7 @@ const AddressSection = ({ userData, updateUserProfile }) => {
               <input
                 type="text"
                 name="city"
+                autoComplete="address-level2"
                 className="input-atelier w-full px-4 py-3 rounded-[2px] text-sm"
                 value={formData.city}
                 onChange={handleInputChange}
@@ -261,6 +279,7 @@ const AddressSection = ({ userData, updateUserProfile }) => {
               <input
                 type="text"
                 name="state"
+                autoComplete="address-level1"
                 className="input-atelier w-full px-4 py-3 rounded-[2px] text-sm"
                 value={formData.state}
                 onChange={handleInputChange}
@@ -277,6 +296,8 @@ const AddressSection = ({ userData, updateUserProfile }) => {
               <input
                 type="text"
                 name="postalCode"
+                inputMode="numeric"
+                autoComplete="postal-code"
                 className="input-atelier w-full px-4 py-3 rounded-[2px] text-sm font-mono-tech"
                 value={formData.postalCode}
                 onChange={handleInputChange}
@@ -317,11 +338,11 @@ const AddressSection = ({ userData, updateUserProfile }) => {
             </label>
           </div>
 
-          <div className="flex gap-3 pt-4 border-t border-[#0D0D0D]/10">
+          <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 pt-4 border-t border-[#0D0D0D]/10">
             <button
               type="button"
               onClick={handleSaveAddress}
-              className="px-7 py-3 bg-[#0D0D0D] text-[#F6F5F1] font-body text-[11px] font-semibold rounded-[2px] hover:bg-[#262626] transition-colors disabled:opacity-50 uppercase tracking-[0.22em]"
+              className="w-full sm:w-auto px-7 py-3 bg-[#0D0D0D] text-[#F6F5F1] font-body text-[11px] font-semibold rounded-[2px] hover:bg-[#262626] transition-colors disabled:opacity-50 uppercase tracking-[0.22em]"
               disabled={loading}
             >
               {loading ? "Saving..." : "Save Address"}
@@ -329,7 +350,7 @@ const AddressSection = ({ userData, updateUserProfile }) => {
             <button
               type="button"
               onClick={resetForm}
-              className="px-7 py-3 border border-[#0D0D0D]/25 text-[#0D0D0D] font-body text-[11px] font-semibold rounded-[2px] hover:border-[#0D0D0D] transition-colors uppercase tracking-[0.22em]"
+              className="w-full sm:w-auto px-7 py-3 border border-[#0D0D0D]/25 text-[#0D0D0D] font-body text-[11px] font-semibold rounded-[2px] hover:border-[#0D0D0D] transition-colors uppercase tracking-[0.22em]"
               disabled={loading}
             >
               Cancel
@@ -339,7 +360,7 @@ const AddressSection = ({ userData, updateUserProfile }) => {
       )}
 
       {!isEditing && addresses.length === 0 && (
-        <div className="text-center py-14 bg-[#F6F5F1] border border-[#0D0D0D]/10 rounded-[2px]">
+        <div className="text-center py-14 bg-[#F6F5F1] border border-[#0D0D0D]/10 rounded-[2px] px-4">
           <MapPin className="w-6 h-6 text-[#64625C] mx-auto mb-3" />
           <p className="font-display italic text-xl text-[#0D0D0D] mb-1">No Addresses Saved</p>
           <p className="font-body text-xs text-[#64625C]">
@@ -353,22 +374,24 @@ const AddressSection = ({ userData, updateUserProfile }) => {
           {addresses.map((address, index) => (
             <div
               key={address._key || index}
-              className="relative p-6 rounded-[2px] bg-[#F6F5F1] border border-[#0D0D0D]/12 hover:border-[#0D0D0D]/30 transition-colors"
+              className="p-5 sm:p-6 rounded-[2px] bg-[#F6F5F1] border border-[#0D0D0D]/12 hover:border-[#0D0D0D]/30 transition-colors"
             >
-              {address.isPrimary && (
-                <span className="absolute top-6 right-6 bg-[#0D0D0D] text-[#F6F5F1] font-mono-tech text-[9px] px-2.5 py-1 rounded-[2px] uppercase tracking-[0.2em]">
-                  Primary
-                </span>
-              )}
-              <div className="space-y-1.5 pr-24">
-                <p className="font-body font-semibold text-[#0D0D0D] text-base mb-2">
-                  {address.name || "N/A"}
-                </p>
+              <div className="space-y-1.5">
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <p className="font-body font-semibold text-[#0D0D0D] text-base break-words min-w-0">
+                    {address.name || "N/A"}
+                  </p>
+                  {address.isPrimary && (
+                    <span className="bg-[#0D0D0D] text-[#F6F5F1] font-mono-tech text-[9px] px-2.5 py-1 rounded-[2px] uppercase tracking-[0.2em] flex-shrink-0">
+                      Primary
+                    </span>
+                  )}
+                </div>
                 <p className="font-mono-tech text-xs text-[#64625C] flex items-center gap-1.5">
-                  <Phone className="w-3.5 h-3.5 text-[#0D0D0D]" />
+                  <Phone className="w-3.5 h-3.5 text-[#0D0D0D] flex-shrink-0" />
                   <span>{address.phone || "N/A"}</span>
                 </p>
-                <p className="font-body text-sm text-[#0D0D0D] pt-1 leading-relaxed">
+                <p className="font-body text-sm text-[#0D0D0D] pt-1 leading-relaxed break-words">
                   {address.street}
                 </p>
                 <p className="font-body text-xs text-[#64625C]">
@@ -385,7 +408,7 @@ const AddressSection = ({ userData, updateUserProfile }) => {
                   Edit
                 </button>
                 {confirmDeleteIndex === index ? (
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => handleDeleteAddress(index)}

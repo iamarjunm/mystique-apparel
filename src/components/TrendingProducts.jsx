@@ -20,6 +20,31 @@ export default function TrendingProducts() {
   const [activeTab, setActiveTab] = useState("all");
   const [isPaused, setIsPaused] = useState(false);
   const scrollRef = useRef(null);
+  const touchResumeTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (touchResumeTimerRef.current) {
+        clearTimeout(touchResumeTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleTouchStart = () => {
+    if (touchResumeTimerRef.current) {
+      clearTimeout(touchResumeTimerRef.current);
+    }
+    setIsPaused(true);
+  };
+
+  const handleTouchEnd = () => {
+    if (touchResumeTimerRef.current) {
+      clearTimeout(touchResumeTimerRef.current);
+    }
+    touchResumeTimerRef.current = setTimeout(() => {
+      setIsPaused(false);
+    }, 4000);
+  };
 
   useEffect(() => {
     const getProducts = async () => {
@@ -147,6 +172,9 @@ export default function TrendingProducts() {
           className="relative"
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          onTouchCancel={handleTouchEnd}
         >
           {loading ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
@@ -170,7 +198,7 @@ export default function TrendingProducts() {
           ) : (
             <div
               ref={scrollRef}
-              className="flex gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory pb-4 hide-scrollbar"
+              className="flex gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory pb-4 hide-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 scroll-pl-4 sm:scroll-pl-0"
             >
               {filteredProducts.map((product) => (
                 <div

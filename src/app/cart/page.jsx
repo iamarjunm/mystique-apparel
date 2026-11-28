@@ -101,47 +101,49 @@ export default function CartPage() {
               {cart.map((item) => (
                 <div
                   key={`${item.variantId}-${item.size}-${item.color}`}
-                  className="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-6 p-4 sm:p-5 bg-white border border-[#0D0D0D]/12 rounded-[2px] hover:border-[#0D0D0D]/28 transition-colors"
+                  className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 p-4 sm:p-5 bg-white border border-[#0D0D0D]/12 rounded-[2px] hover:border-[#0D0D0D]/28 transition-colors"
                 >
-                  <Link
-                    href={item.productHandle ? `/product/${item.productHandle}` : "/shop"}
-                    className="w-24 h-28 sm:w-28 sm:h-36 rounded-[2px] overflow-hidden bg-[#EAE8E2] border border-[#0D0D0D]/10 flex-shrink-0"
-                  >
-                    <img
-                      src={item.image || "https://picsum.photos/200/260"}
-                      alt={item.title}
-                      className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500"
-                    />
-                  </Link>
-
-                  <div className="flex-1 min-w-0">
+                  <div className="flex items-start gap-4 flex-1 min-w-0">
                     <Link
                       href={item.productHandle ? `/product/${item.productHandle}` : "/shop"}
-                      className="font-display italic text-lg sm:text-xl text-[#0D0D0D] hover:opacity-70 transition-opacity line-clamp-2"
+                      className="w-20 h-24 sm:w-28 sm:h-36 rounded-[2px] overflow-hidden bg-[#EAE8E2] border border-[#0D0D0D]/10 flex-shrink-0"
                     >
-                      {item.title}
+                      <img
+                        src={item.image || "/images/atelier-fabric.jpg"}
+                        alt={item.title}
+                        className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500"
+                      />
                     </Link>
 
-                    <div className="flex flex-wrap items-center gap-2 mt-2.5">
-                      {item.size && (
-                        <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-[2px] bg-[#EAE8E2] text-[#0D0D0D]">
-                          Size {item.size}
-                        </span>
-                      )}
-                      {item.color && (
-                        <span className="font-body text-xs capitalize px-2.5 py-1 rounded-[2px] border border-[#0D0D0D]/12 text-[#64625C]">
-                          {String(item.color).replace(/-/g, " ")}
-                        </span>
-                      )}
-                    </div>
+                    <div className="flex-1 min-w-0">
+                      <Link
+                        href={item.productHandle ? `/product/${item.productHandle}` : "/shop"}
+                        className="font-display italic text-base sm:text-xl text-[#0D0D0D] hover:opacity-70 transition-opacity line-clamp-2"
+                      >
+                        {item.title}
+                      </Link>
 
-                    <p className="font-mono-tech text-xs text-[#64625C] mt-3">
-                      {formatCurrency(item.price)} each
-                    </p>
+                      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-2">
+                        {item.size && (
+                          <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-[2px] bg-[#EAE8E2] text-[#0D0D0D]">
+                            Size {item.size}
+                          </span>
+                        )}
+                        {item.color && (
+                          <span className="font-body text-xs capitalize px-2.5 py-1 rounded-[2px] border border-[#0D0D0D]/12 text-[#64625C]">
+                            {String(item.color).replace(/-/g, " ")}
+                          </span>
+                        )}
+                      </div>
+
+                      <p className="font-mono-tech text-xs text-[#64625C] mt-2.5">
+                        {formatCurrency(item.price)} each
+                      </p>
+                    </div>
                   </div>
 
                   {/* Controls */}
-                  <div className="flex sm:flex-col items-center sm:items-end justify-between gap-4 pt-4 sm:pt-0 border-t sm:border-t-0 border-[#0D0D0D]/10">
+                  <div className="flex sm:flex-col items-center sm:items-end justify-between gap-4 pt-3.5 sm:pt-0 border-t sm:border-t-0 border-[#0D0D0D]/10 flex-shrink-0">
                     <p className="font-body text-base sm:text-lg font-semibold text-[#0D0D0D]">
                       {formatCurrency(item.price * item.quantity)}
                     </p>
@@ -151,18 +153,18 @@ export default function CartPage() {
                         <button
                           type="button"
                           onClick={() => handleQuantityChange(item, item.quantity - 1)}
-                          className="w-8 h-8 flex items-center justify-center text-[#0D0D0D]/70 hover:text-[#0D0D0D] hover:bg-[#EAE8E2] transition-colors"
+                          className="w-9 h-9 flex items-center justify-center text-[#0D0D0D]/70 hover:text-[#0D0D0D] hover:bg-[#EAE8E2] transition-colors"
                           aria-label="Decrease quantity"
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
-                        <span className="font-mono-tech text-xs text-[#0D0D0D] w-8 text-center">
+                        <span className="font-mono-tech text-xs text-[#0D0D0D] w-9 text-center">
                           {item.quantity}
                         </span>
                         <button
                           type="button"
                           onClick={() => handleQuantityChange(item, item.quantity + 1)}
-                          className="w-8 h-8 flex items-center justify-center text-[#0D0D0D]/70 hover:text-[#0D0D0D] hover:bg-[#EAE8E2] transition-colors"
+                          className="w-9 h-9 flex items-center justify-center text-[#0D0D0D]/70 hover:text-[#0D0D0D] hover:bg-[#EAE8E2] transition-colors"
                           aria-label="Increase quantity"
                         >
                           <Plus className="w-3.5 h-3.5" />
@@ -172,10 +174,10 @@ export default function CartPage() {
                       <button
                         type="button"
                         onClick={() => removeFromCart(item.variantId, item.size, item.color)}
-                        className="w-8 h-8 rounded-[2px] border border-[#0D0D0D]/15 flex items-center justify-center text-[#64625C] hover:text-[#991B1B] hover:border-[#991B1B]/40 transition-colors"
+                        className="w-9 h-9 rounded-[2px] border border-[#0D0D0D]/15 flex items-center justify-center text-[#64625C] hover:text-[#991B1B] hover:border-[#991B1B]/40 transition-colors"
                         aria-label="Remove item"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
